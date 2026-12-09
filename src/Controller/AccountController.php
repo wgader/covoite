@@ -19,16 +19,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class AccountController extends AbstractController
 {
     /**
-     * L'ancien "tableau de bord" est remplace par la page "Mes trajets".
-     * On garde /compte pour que les anciens liens continuent de fonctionner.
-     */
-    #[Route('/compte', name: 'app_account', methods: ['GET'])]
-    public function index(): Response
-    {
-        return $this->redirectToRoute('app_rides');
-    }
-
-    /**
      * Supprimer MON compte. Pas d'id dans l'URL : on agit toujours sur l'utilisateur connecte.
      * Formulaire DeleteAccountFormType : jeton CSRF + mot de passe actuel (un onglet laisse ouvert ne suffit pas).
      */

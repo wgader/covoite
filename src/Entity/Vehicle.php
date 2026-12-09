@@ -6,7 +6,6 @@ use App\Repository\VehicleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Enum\LuggageSize;
-use App\Enum\VehicleType;
 
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
 class Vehicle

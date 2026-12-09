@@ -82,9 +82,8 @@ final class ProfileController extends AbstractController
         ], new Response(null, $form !== null && $form->isSubmitted() && !$form->isValid() ? 422 : 200));
     }
 
-    // ── RACCOURCI "Mon profil" (et compatibilite avec l'ancien lien) ───────
-    #[Route('/compte/profil', name: 'app_profile_me')]
-    #[Route('/compte/profil/modifier', name: 'app_profile_edit')]
+    // ── RACCOURCI "Mon profil" ─────────────────────────────────────────────
+    #[Route('/compte/profil', name: 'app_profile_me', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function me(#[CurrentUser] User $me): Response
     {
