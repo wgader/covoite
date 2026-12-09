@@ -160,7 +160,7 @@
                     {# Conducteur + infos #}
                     <div class="flex items-center gap-3 px-5 sm:px-6 py-3.5 border-t border-black/5 bg-cream/40">
                         {% if driver.avatar %}
-                            <img src="{{ driver.avatar }}" alt="" class="w-9 h-9 rounded-full object-cover">
+                            <img src="{{ avatar_url(driver) }}" alt="" class="w-9 h-9 rounded-full object-cover">
                         {% else %}
                             <span class="w-9 h-9 rounded-full bg-brand text-lime text-sm font-bold flex items-center justify-center">{{ driver.firstName|first|upper }}</span>
                         {% endif %}

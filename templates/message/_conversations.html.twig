@@ -29,7 +29,7 @@
                       {{ isActive ? 'bg-lime-soft' : 'hover:bg-cream' }}">
                 <span class="relative shrink-0">
                     {% if partner.avatar %}
-                        <img src="{{ partner.avatar }}" alt="" class="w-12 h-12 rounded-full object-cover">
+                        <img src="{{ avatar_url(partner) }}" alt="" class="w-12 h-12 rounded-full object-cover">
                     {% else %}
                         <span class="w-12 h-12 rounded-full bg-brand text-lime font-bold flex items-center justify-center">{{ partner.firstName|first|upper }}</span>
                     {% endif %}

@@ -162,7 +162,7 @@
                                 <div class="flex -space-x-2">
                                     {% for p in item.passengers|slice(0, 4) %}
                                         {% if p.avatar %}
-                                            <img src="{{ p.avatar }}" alt="{{ p.firstName }}" class="w-8 h-8 rounded-full object-cover ring-2 ring-white">
+                                            <img src="{{ avatar_url(p) }}" alt="{{ p.firstName }}" class="w-8 h-8 rounded-full object-cover ring-2 ring-white">
                                         {% else %}
                                             <span class="w-8 h-8 rounded-full bg-brand text-lime text-xs font-bold flex items-center justify-center ring-2 ring-white">{{ p.firstName|first|upper }}</span>
                                         {% endif %}
@@ -179,7 +179,7 @@
                         {% else %}
                             {% set driver = trip.driver %}
                             {% if driver.avatar %}
-                                <img src="{{ driver.avatar }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                                <img src="{{ avatar_url(driver) }}" alt="" class="w-8 h-8 rounded-full object-cover">
                             {% else %}
                                 <span class="w-8 h-8 rounded-full bg-brand text-lime text-xs font-bold flex items-center justify-center">{{ driver.firstName|first|upper }}</span>
                             {% endif %}

@@ -115,7 +115,7 @@
                         <div class="flex items-center gap-3">
                             <a href="{{ path('app_profile_show', {id: p.id}) }}" class="shrink-0">
                                 {% if p.avatar %}
-                                    <img src="{{ p.avatar }}" alt="" class="w-11 h-11 rounded-full object-cover">
+                                    <img src="{{ avatar_url(p) }}" alt="" class="w-11 h-11 rounded-full object-cover">
                                 {% else %}
                                     <span class="w-11 h-11 rounded-full bg-brand text-lime text-sm font-bold flex items-center justify-center">{{ p.firstName|first|upper }}</span>
                                 {% endif %}
@@ -165,7 +165,7 @@
                 <div class="flex items-center gap-3 py-4 border-b border-black/5">
                     <a href="{{ path('app_profile_show', {id: p.id}) }}" class="flex items-center gap-3 min-w-0 flex-1 group">
                         {% if p.avatar %}
-                            <img src="{{ p.avatar }}" alt="" class="w-12 h-12 rounded-full object-cover shrink-0">
+                            <img src="{{ avatar_url(p) }}" alt="" class="w-12 h-12 rounded-full object-cover shrink-0">
                         {% else %}
                             <span class="w-12 h-12 rounded-full bg-brand text-lime font-bold flex items-center justify-center shrink-0">{{ p.firstName|first|upper }}</span>
                         {% endif %}

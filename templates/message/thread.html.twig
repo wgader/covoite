@@ -29,7 +29,7 @@
                 </a>
                 <a href="{{ path('app_profile_show', {id: partner.id}) }}" class="flex items-center gap-3 min-w-0 group">
                     {% if partner.avatar %}
-                        <img src="{{ partner.avatar }}" alt="" class="w-11 h-11 rounded-full object-cover">
+                        <img src="{{ avatar_url(partner) }}" alt="" class="w-11 h-11 rounded-full object-cover">
                     {% else %}
                         <span class="w-11 h-11 rounded-full bg-brand text-lime font-bold flex items-center justify-center">{{ partner.firstName|first|upper }}</span>
                     {% endif %}
@@ -62,7 +62,7 @@
                     {% if thread is empty %}
                         <div class="h-full min-h-[50vh] flex flex-col items-center justify-center text-center px-6">
                             {% if partner.avatar %}
-                                <img src="{{ partner.avatar }}" alt="" class="w-20 h-20 rounded-full object-cover ring-4 ring-white shadow-card">
+                                <img src="{{ avatar_url(partner) }}" alt="" class="w-20 h-20 rounded-full object-cover ring-4 ring-white shadow-card">
                             {% else %}
                                 <span class="w-20 h-20 rounded-full bg-brand text-lime text-2xl font-extrabold flex items-center justify-center ring-4 ring-white shadow-card">{{ partner.firstName|first|upper }}</span>
                             {% endif %}
@@ -104,7 +104,7 @@
                             {% if not isMe %}
                                 {% if endsGroup %}
                                     {% if msg.sender.avatar %}
-                                        <img src="{{ msg.sender.avatar }}" alt="" class="w-7 h-7 rounded-full object-cover shrink-0">
+                                        <img src="{{ avatar_url(msg.sender) }}" alt="" class="w-7 h-7 rounded-full object-cover shrink-0">
                                     {% else %}
                                         <span class="w-7 h-7 rounded-full bg-brand text-lime text-[11px] font-bold flex items-center justify-center shrink-0">{{ msg.sender.firstName|first|upper }}</span>
                                     {% endif %}

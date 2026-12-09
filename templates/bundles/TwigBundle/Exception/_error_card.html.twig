@@ -20,7 +20,7 @@
         <h1 class="text-3xl font-extrabold text-brand tracking-tight mt-7">{{ title }}</h1>
         <p class="text-brand/55 mt-3 leading-relaxed">{{ text }}</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/" class="bg-lime hover:bg-lime-hover text-brand font-bold text-sm px-6 py-3 rounded-full transition">Retour a l'accueil</a>
+            <a href="{{ path('app_home') }}" class="bg-lime hover:bg-lime-hover text-brand font-bold text-sm px-6 py-3 rounded-full transition">Retour a l'accueil</a>
             <a href="javascript:history.back()" class="bg-white border border-black/10 hover:border-brand/30 text-brand font-semibold text-sm px-6 py-3 rounded-full transition">Page precedente</a>
         </div>
     </div>

@@ -47,7 +47,7 @@
                             <span class="block text-sm text-brand/70 mt-0.5 leading-snug">{{ n.content }}</span>
                             <span class="block text-xs text-brand/40 mt-1.5">{{ n.createdAt|date_fr }} a {{ n.createdAt|date('H:i') }}</span>
                         </span>
-                        {% if n.link %}
+                        {% if n.route %}
                             <svg class="w-4 h-4 text-brand/30 self-center shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
                         {% endif %}
                     </a>

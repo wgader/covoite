@@ -94,7 +94,7 @@
                     </div>
                     <div class="flex items-center gap-2.5 mt-5 pt-4 border-t border-black/5">
                         {% if trip.driver.avatar %}
-                            <img src="{{ trip.driver.avatar }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                            <img src="{{ avatar_url(trip.driver) }}" alt="" class="w-8 h-8 rounded-full object-cover">
                         {% else %}
                             <span class="w-8 h-8 rounded-full bg-brand text-lime text-xs font-bold flex items-center justify-center">{{ trip.driver.firstName|first|upper }}</span>
                         {% endif %}

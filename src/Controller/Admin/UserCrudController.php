@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Service\AvatarUploader;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
@@ -39,7 +40,7 @@ class UserCrudController extends AbstractCrudController
                 ])
                 ->onlyOnForms(),
             TextareaField::new('bio', 'Bio')->onlyOnForms(),
-            ImageField::new('avatar', 'Avatar')->setBasePath('')->onlyOnIndex(),
+            ImageField::new('avatar', 'Avatar')->setBasePath(AvatarUploader::PUBLIC_DIR)->onlyOnIndex(),
             DateField::new('dateOfBirth', 'Date de naissance')->onlyOnForms(),
             BooleanField::new('smokingAllowed', 'Fumeur')->onlyOnForms(),
             BooleanField::new('petsAllowed', 'Animaux')->onlyOnForms(),

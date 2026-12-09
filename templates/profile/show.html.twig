@@ -11,7 +11,7 @@
     <section class="bg-white rounded-3xl border border-black/5 shadow-card p-6 sm:p-8">
         <div class="flex flex-col sm:flex-row sm:items-center gap-5">
             {% if user.avatar %}
-                <img src="{{ user.avatar }}" alt="" class="w-24 h-24 rounded-full object-cover ring-4 ring-lime-soft">
+                <img src="{{ avatar_url(user) }}" alt="" class="w-24 h-24 rounded-full object-cover ring-4 ring-lime-soft">
             {% else %}
                 <span class="w-24 h-24 rounded-full bg-brand text-lime text-3xl font-extrabold flex items-center justify-center ring-4 ring-lime-soft">
                     {{ user.firstName|first|upper }}{{ user.lastName|first|upper }}
@@ -79,7 +79,7 @@
                         <span class="field-label">Photo de profil</span>
                         <div class="flex items-center gap-4">
                             <span class="relative w-20 h-20 rounded-full overflow-hidden bg-brand text-lime text-2xl font-extrabold flex items-center justify-center shrink-0 ring-4 ring-lime-soft">
-                                <img data-avatar-preview src="{{ user.avatar ?? '' }}" alt="" class="absolute inset-0 w-full h-full object-cover" {{ user.avatar ? '' : 'hidden' }}>
+                                <img data-avatar-preview src="{{ avatar_url(user) ?? '' }}" alt="" class="absolute inset-0 w-full h-full object-cover" {{ user.avatar ? '' : 'hidden' }}>
                                 {{ user.firstName|first|upper }}{{ user.lastName|first|upper }}
                             </span>
                             <div class="min-w-0">
@@ -249,7 +249,7 @@
                     {% for review in reviews %}
                         <div class="flex gap-3">
                             {% if review.author.avatar %}
-                                <img src="{{ review.author.avatar }}" alt="" class="w-9 h-9 rounded-full object-cover shrink-0">
+                                <img src="{{ avatar_url(review.author) }}" alt="" class="w-9 h-9 rounded-full object-cover shrink-0">
                             {% else %}
                                 <span class="w-9 h-9 rounded-full bg-cream text-brand text-xs font-bold flex items-center justify-center shrink-0">{{ review.author.firstName|first|upper }}</span>
                             {% endif %}

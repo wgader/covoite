@@ -129,7 +129,7 @@
                     <button type="button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false"
                             class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full hover:bg-cream transition">
                         {% if app.user.avatar %}
-                            <img src="{{ app.user.avatar }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                            <img src="{{ avatar_url(app.user) }}" alt="" class="w-8 h-8 rounded-full object-cover">
                         {% else %}
                             <span class="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-xs font-bold text-lime">
                                 {{ app.user.firstName|first|upper }}
@@ -144,7 +144,7 @@
                         <a href="{{ path('app_profile_show', {id: app.user.id}) }}"
                            class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-cream transition">
                             {% if app.user.avatar %}
-                                <img src="{{ app.user.avatar }}" alt="" class="w-10 h-10 rounded-full object-cover">
+                                <img src="{{ avatar_url(app.user) }}" alt="" class="w-10 h-10 rounded-full object-cover">
                             {% else %}
                                 <span class="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-sm font-bold text-lime">
                                     {{ app.user.firstName|first|upper }}
@@ -196,7 +196,7 @@
                         </a>
 
                         {% if is_granted('ROLE_ADMIN') %}
-                            <a href="/admin" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-brand rounded-xl hover:bg-cream transition">
+                            <a href="{{ path('admin') }}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-brand rounded-xl hover:bg-cream transition">
                                 <svg class="w-4 h-4 text-brand/50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></svg>
                                 Administration
                             </a>

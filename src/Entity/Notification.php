@@ -30,9 +30,14 @@ class Notification
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $readAt = null;
 
-    // Lien interne vers la page concernee (ex : "/mes-trajets/conducteur/12"), toujours un chemin relatif
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $link = null;
+    // Page concernee : nom de la route Symfony + ses parametres (ex : app_ride_driver, {"id": 12}).
+    // L'URL est generee a l'affichage avec path() : jamais de lien ecrit en dur en base.
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $route = null;
+
+    /** @var array<string, int|string> */
+    #[ORM\Column(type: Types::JSON)]
+    private array $routeParams = [];
 
     #[ORM\ManyToOne(inversedBy: 'notifications')]
     #[ORM\JoinColumn(nullable: false)]
@@ -114,14 +119,22 @@ class Notification
         return $this;
     }
 
-    public function getLink(): ?string
+    public function getRoute(): ?string
     {
-        return $this->link;
+        return $this->route;
     }
 
-    public function setLink(?string $link): static
+    /** @return array<string, int|string> */
+    public function getRouteParams(): array
     {
-        $this->link = $link;
+        return $this->routeParams;
+    }
+
+    /** @param array<string, int|string> $params */
+    public function setRoute(?string $route, array $params = []): static
+    {
+        $this->route       = $route;
+        $this->routeParams = $route !== null ? $params : [];
 
         return $this;
     }

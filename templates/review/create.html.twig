@@ -30,7 +30,7 @@
             <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
             <div class="relative inline-block">
                 {% if target.avatar %}
-                    <img src="{{ target.avatar }}" alt="" class="w-20 h-20 rounded-full object-cover ring-4 ring-cream/15">
+                    <img src="{{ avatar_url(target) }}" alt="" class="w-20 h-20 rounded-full object-cover ring-4 ring-cream/15">
                 {% else %}
                     <span class="w-20 h-20 rounded-full bg-lime text-brand flex items-center justify-center text-3xl font-extrabold ring-4 ring-cream/15">{{ target.firstName|first|upper }}</span>
                 {% endif %}

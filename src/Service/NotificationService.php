@@ -46,8 +46,9 @@ final class NotificationService
     }
 
     /**
-     * @param string|null $route  route de la page concernee (le lien de la notification)
-     * @param bool        $email  envoyer aussi un e-mail
+     * @param string|null                $route  route de la page concernee (le lien de la notification)
+     * @param array<string, int|string> $params parametres de cette route (ex : ['id' => 12])
+     * @param bool                      $email  envoyer aussi un e-mail
      */
     public function notify(User $to, NotificationType $type, string $message, ?string $route = null, array $params = [], bool $email = true): void
     {
@@ -60,7 +61,7 @@ final class NotificationService
             ->setUser($to)
             ->setType($type)
             ->setContent($message)
-            ->setLink($route !== null ? $this->urls->generate($route, $params) : null)
+            ->setRoute($route, $params)
             ->setCreatedAt(new \DateTimeImmutable());
 
         $this->em->persist($notification);
@@ -94,8 +95,8 @@ final class NotificationService
     private function sendEmail(Notification $n): void
     {
         $user = $n->getUser();
-        $link = $n->getLink() !== null
-            ? $this->urls->generate('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL) . ltrim($n->getLink(), '/')
+        $link = $n->getRoute() !== null
+            ? $this->urls->generate($n->getRoute(), $n->getRouteParams(), UrlGeneratorInterface::ABSOLUTE_URL)
             : null;
 
         try {

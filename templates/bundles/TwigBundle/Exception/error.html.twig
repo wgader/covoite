@@ -21,7 +21,7 @@
 </head>
 <body class="font-sans bg-cream min-h-screen">
     <div class="max-w-6xl mx-auto px-6 py-6">
-        <a href="/" class="text-2xl font-extrabold text-brand tracking-tight">Covoite<span class="text-lime">.</span></a>
+        <a href="{{ path('app_home') }}" class="text-2xl font-extrabold text-brand tracking-tight">Covoite<span class="text-lime">.</span></a>
     </div>
     {% include '@Twig/Exception/_error_card.html.twig' with {
         code: status_code,

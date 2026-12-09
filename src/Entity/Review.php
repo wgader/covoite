@@ -21,7 +21,7 @@ class Review
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
 
-    #[ORM\Column(enumType: ReviewType::class)]
+    #[ORM\Column(length: 20, enumType: ReviewType::class)]
     private ReviewType $type;
 
     #[ORM\Column]

@@ -11,6 +11,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -40,13 +42,15 @@ final class NotificationController extends AbstractController
             $em->flush();
         }
 
-        // Le lien est toujours un chemin interne ("/..."). On refuse "//site.com" ou "https://..."
-        // pour qu'une notification ne puisse jamais envoyer vers un autre site (redirection ouverte).
-        $link = $notification->getLink();
-        if ($link === null || !str_starts_with($link, '/') || str_starts_with($link, '//')) {
+        // Le lien est une route de l'application (jamais une URL saisie) : pas de redirection vers un autre site
+        if ($notification->getRoute() === null) {
             return $this->redirectToRoute('app_notifications');
         }
-
-        return $this->redirect($link);
+        try {
+            return $this->redirectToRoute($notification->getRoute(), $notification->getRouteParams());
+        } catch (RouteNotFoundException|MissingMandatoryParametersException) {
+            // Route renommee ou supprimee depuis : on revient a la liste
+            return $this->redirectToRoute('app_notifications');
+        }
     }
 }

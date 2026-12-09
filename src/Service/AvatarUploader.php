@@ -7,6 +7,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Enregistre les photos de profil dans public/uploads/avatars/.
+ * En base on ne garde que le NOM du fichier ; l'URL est construite dans Twig par avatar_url(user) (asset()).
  *
  * Securite :
  *  - le type est verifie AVANT (contrainte Image du formulaire : vrai contenu du fichier, pas son nom) ;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 final class AvatarUploader
 {
-    private const PUBLIC_PREFIX = '/uploads/avatars/';
+    public const PUBLIC_DIR = 'uploads/avatars/';
     private const SIZE = 512;
 
     public function __construct(
@@ -27,7 +28,7 @@ final class AvatarUploader
     ) {
     }
 
-    /** @return string chemin public, ex : "/uploads/avatars/3f9c...e1.jpg" */
+    /** @return string nom du fichier enregistre, ex : "3f9c...e1.jpg" */
     public function upload(UploadedFile $file): string
     {
         if (!is_dir($this->directory) && !mkdir($this->directory, 0755, true) && !is_dir($this->directory)) {
@@ -53,23 +54,23 @@ final class AvatarUploader
             imagedestroy($source);
             imagedestroy($out);
 
-            return self::PUBLIC_PREFIX . $name . '.jpg';
+            return $name . '.jpg';
         }
 
         $extension = $file->guessExtension() ?: 'jpg'; // deduite du VRAI contenu (finfo), pas du nom envoye
         $file->move($this->directory, $name . '.' . $extension);
 
-        return self::PUBLIC_PREFIX . $name . '.' . $extension;
+        return $name . '.' . $extension;
     }
 
-    /** Supprime une ancienne photo... seulement si c'est bien un fichier de notre dossier. */
-    public function remove(?string $publicPath): void
+    /** Supprime une ancienne photo... seulement si c'est bien un nom de fichier genere par upload(). */
+    public function remove(?string $filename): void
     {
-        if ($publicPath === null || !preg_match('#^/uploads/avatars/([a-f0-9]{32}\.(?:jpg|jpeg|png|webp))$#', $publicPath, $m)) {
-            return; // ancien lien externe (https://...) ou valeur inattendue : on ne touche a rien
+        if ($filename === null || preg_match('#^[a-f0-9]{32}\.(?:jpg|jpeg|png|webp)$#', $filename) !== 1) {
+            return; // valeur inattendue (chemin, lien externe...) : on ne touche a rien
         }
 
-        $path = $this->directory . '/' . $m[1];
+        $path = $this->directory . '/' . $filename;
         if (is_file($path)) {
             unlink($path);
         }
