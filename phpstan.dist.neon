@@ -1,0 +1,20 @@
+# Analyse statique : vendor/bin/phpstan analyse   (dans Docker : docker compose exec php vendor/bin/phpstan analyse)
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+    symfony:
+        # Conteneur compile en dev : PHPStan connait ainsi les services, parametres et routes
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        # Permet a PHPStan de verifier les requetes DQL et les types des entites
+        objectManagerLoader: tests/object-manager.php
+        # Les entites generees par make:entity ont des proprietes "?string" (vides tant que le formulaire
+        # n'est pas rempli) pour des colonnes NOT NULL : c'est voulu, la validation empeche d'enregistrer du vide.
+        allowNullablePropertyForRequiredField: true

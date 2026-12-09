@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "42c7d83c0f20c78f08ee32bd291919f4",
+    "content-hash": "1b2dd2a42ff9340bc825412e6287e43f",
     "packages": [
         {
             "name": "composer/semver",
@@ -1455,335 +1455,6 @@
                 }
             ],
             "time": "2026-11-19T21:02:34+00:00"
-        },
-        {
-            "name": "longitude-one/doctrine-spatial",
-            "version": "6.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/longitude-one/doctrine-spatial.git",
-                "reference": "42387d65d860b10e3a531b6b347c0e4f3025184e"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/longitude-one/doctrine-spatial/zipball/42387d65d860b10e3a531b6b347c0e4f3025184e",
-                "reference": "42387d65d860b10e3a531b6b347c0e4f3025184e",
-                "shasum": ""
-            },
-            "require": {
-                "doctrine/orm": "^3.6",
-                "ext-mbstring": "*",
-                "longitude-one/geo-parser": "^4.0.0",
-                "longitude-one/wkb-parser": "^3.0.1",
-                "longitude-one/wkt-parser": "^3.0.1",
-                "php": "^8.4"
-            },
-            "replace": {
-                "creof/doctrine2-spatial": "*"
-            },
-            "require-dev": {
-                "dg/bypass-finals": "^1.11",
-                "monolog/monolog": "^3.0",
-                "phpunit/phpcov": "^13.0",
-                "phpunit/phpunit": "^13.0",
-                "symfony/cache": "^7.4"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "LongitudeOne\\Spatial\\": "lib/LongitudeOne/Spatial/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Derek Lambert",
-                    "email": "dlambert@dereklambert.com",
-                    "role": "Historical author"
-                },
-                {
-                    "name": "Alexandre Tranchant",
-                    "email": "alexandre.tranchant@gmail.com",
-                    "role": "Lead maintainer"
-                }
-            ],
-            "description": "Doctrine multi-platform support for spatial types and functions, compliant with Doctrine 2.19, 3.1, and dev ones (3.2 and 4.0).",
-            "keywords": [
-                "database",
-                "dbal",
-                "geography",
-                "geometry",
-                "gis",
-                "iso-13249",
-                "mariadb",
-                "mysql",
-                "opengis",
-                "orm",
-                "postgis",
-                "postgresql",
-                "spatial"
-            ],
-            "support": {
-                "issues": "https://github.com/longitude-one/doctrine-spatial/issues",
-                "source": "https://github.com/longitude-one/doctrine-spatial/tree/6.0.0"
-            },
-            "funding": [
-                {
-                    "url": "https://ko-fi.com/longitudeone",
-                    "type": "ko_fi"
-                }
-            ],
-            "time": "2026-09-12T14:29:00+00:00"
-        },
-        {
-            "name": "longitude-one/geo-parser",
-            "version": "4.1.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/longitude-one/geo-parser.git",
-                "reference": "a44cb245445b2c39fce097b0b3f0f55ffdfcf1c4"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/longitude-one/geo-parser/zipball/a44cb245445b2c39fce097b0b3f0f55ffdfcf1c4",
-                "reference": "a44cb245445b2c39fce097b0b3f0f55ffdfcf1c4",
-                "shasum": ""
-            },
-            "require": {
-                "doctrine/lexer": "^3.0",
-                "longitude-one/spatial-core": "^1.1",
-                "php": "^8.3"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^12.5.33"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "LongitudeOne\\GeoParser\\": "lib/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Alexandre Tranchant",
-                    "email": "alexandre.tranchant@gmail.com"
-                },
-                {
-                    "name": "Derek J. Lambert",
-                    "email": "dlambert@dereklambert.com"
-                }
-            ],
-            "description": "Parser for geography coordinate strings",
-            "keywords": [
-                "coordinate",
-                "geo",
-                "geography",
-                "geometry",
-                "lexer",
-                "parser",
-                "spatial",
-                "string",
-                "text"
-            ],
-            "support": {
-                "issues": "https://github.com/longitude-one/geo-parser/issues",
-                "source": "https://github.com/longitude-one/geo-parser/tree/4.1.0"
-            },
-            "funding": [
-                {
-                    "url": "https://ko-fi.com/longitudeone",
-                    "type": "ko_fi"
-                }
-            ],
-            "time": "2026-09-12T13:55:54+00:00"
-        },
-        {
-            "name": "longitude-one/spatial-core",
-            "version": "1.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/longitude-one/spatial-core.git",
-                "reference": "9adf37fd24f8b0c74e96c2ef0f7ef870bbc36d99"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/longitude-one/spatial-core/zipball/9adf37fd24f8b0c74e96c2ef0f7ef870bbc36d99",
-                "reference": "9adf37fd24f8b0c74e96c2ef0f7ef870bbc36d99",
-                "shasum": ""
-            },
-            "require": {
-                "ext-mbstring": "*",
-                "php": "^8.3"
-            },
-            "require-dev": {
-                "ext-dom": "*",
-                "phpunit/phpcov": "^11.0",
-                "phpunit/phpunit": "^12.5.34"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "LongitudeOne\\Core\\": "lib/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Alexandre Tranchant",
-                    "email": "alexandre.tranchant@gmail.com",
-                    "role": "Lead maintainer"
-                }
-            ],
-            "description": "Core classes for other LongitudeOne spatial libraries.",
-            "keywords": [
-                "geo",
-                "geography",
-                "geometry",
-                "gis",
-                "longitude-one",
-                "spatial"
-            ],
-            "support": {
-                "issues": "https://github.com/longitude-one/spatial-core/issues",
-                "source": "https://github.com/longitude-one/spatial-core/tree/1.4.0"
-            },
-            "time": "2026-11-19T19:24:54+00:00"
-        },
-        {
-            "name": "longitude-one/wkb-parser",
-            "version": "3.0.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/longitude-one/wkb-parser.git",
-                "reference": "86bfca8ec4e94190f5107c0dbb1b98f7ea27a2ae"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/longitude-one/wkb-parser/zipball/86bfca8ec4e94190f5107c0dbb1b98f7ea27a2ae",
-                "reference": "86bfca8ec4e94190f5107c0dbb1b98f7ea27a2ae",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.1"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^10.5.16"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-0": {
-                    "LongitudeOne\\Geo\\WKB": "lib/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Derek J. Lambert",
-                    "email": "dlambert@dereklambert.com"
-                },
-                {
-                    "name": "Alexandre Tranchant",
-                    "email": "alexandre.tranchant@gmail.com"
-                }
-            ],
-            "description": "Parser for well-known binary (WKB/EWKB) object data",
-            "keywords": [
-                "ewkb",
-                "geography",
-                "geometry",
-                "parser",
-                "spatial",
-                "string",
-                "text",
-                "wkb"
-            ],
-            "support": {
-                "issues": "https://github.com/longitude-one/wkb-parser/issues",
-                "source": "https://github.com/longitude-one/wkb-parser/tree/3.0.1"
-            },
-            "time": "2026-06-24T10:34:26+00:00"
-        },
-        {
-            "name": "longitude-one/wkt-parser",
-            "version": "3.0.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/longitude-one/wkt-parser.git",
-                "reference": "5041030874404f9b0ac708001310ba98e3571854"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/longitude-one/wkt-parser/zipball/5041030874404f9b0ac708001310ba98e3571854",
-                "reference": "5041030874404f9b0ac708001310ba98e3571854",
-                "shasum": ""
-            },
-            "require": {
-                "doctrine/lexer": "^2.1|^3.0",
-                "php": "^8.1"
-            },
-            "replace": {
-                "creof/wkt-parser": "*"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^10.5"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-0": {
-                    "LongitudeOne\\Geo\\WKT": "lib/",
-                    "LongitudeOne\\Geo\\WKT\\Tests": "tests/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Alexandre Tranchant",
-                    "email": "alexandre.tranchant@gmail.com"
-                },
-                {
-                    "name": "axi"
-                },
-                {
-                    "name": "Derek J. Lambert",
-                    "email": "dlambert@dereklambert.com"
-                },
-                {
-                    "name": "ellisgl"
-                }
-            ],
-            "description": "Parser for well-known text (WKT) object strings",
-            "keywords": [
-                "ewkt",
-                "geography",
-                "geometry",
-                "lexer",
-                "parser",
-                "spatial",
-                "string",
-                "text",
-                "wkt"
-            ],
-            "support": {
-                "issues": "https://github.com/longitude-one/wkt-parser/issues",
-                "source": "https://github.com/longitude-one/wkt-parser/tree/3.0.1"
-            },
-            "time": "2026-06-25T16:38:43+00:00"
         },
         {
             "name": "psr/cache",
@@ -8198,6 +7869,224 @@
             "time": "2026-09-13T18:51:52+00:00"
         },
         {
+            "name": "phpstan/phpstan",
+            "version": "2.4.0",
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+                "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4|^8.0"
+            },
+            "conflict": {
+                "phpstan/phpstan-shim": "*"
+            },
+            "bin": [
+                "phpstan",
+                "phpstan.phar"
+            ],
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ondřej Mirtes"
+                },
+                {
+                    "name": "Markus Staab"
+                },
+                {
+                    "name": "Vincent Langlet"
+                }
+            ],
+            "description": "PHPStan - PHP Static Analysis Tool",
+            "keywords": [
+                "dev",
+                "static analysis"
+            ],
+            "support": {
+                "docs": "https://phpstan.org/user-guide/getting-started",
+                "forum": "https://github.com/phpstan/phpstan/discussions",
+                "issues": "https://github.com/phpstan/phpstan/issues",
+                "security": "https://github.com/phpstan/phpstan/security/policy",
+                "source": "https://github.com/phpstan/phpstan-src"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/ondrejmirtes",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/phpstan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-04T09:27:29+00:00",
+            "published-time": "2026-12-04T09:28:08+00:00"
+        },
+        {
+            "name": "phpstan/phpstan-doctrine",
+            "version": "2.1.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpstan/phpstan-doctrine.git",
+                "reference": "38a169d224186d9184f3275c8b76972efe69357b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/38a169d224186d9184f3275c8b76972efe69357b",
+                "reference": "38a169d224186d9184f3275c8b76972efe69357b",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4 || ^8.0",
+                "phpstan/phpstan": "^2.3"
+            },
+            "conflict": {
+                "doctrine/collections": "<1.0",
+                "doctrine/common": "<2.7",
+                "doctrine/mongodb-odm": "<1.2",
+                "doctrine/orm": "<2.5",
+                "doctrine/persistence": "<1.3"
+            },
+            "require-dev": {
+                "cache/array-adapter": "^1.1",
+                "composer/semver": "^3.3.2",
+                "cweagans/composer-patches": "^1.7.3",
+                "doctrine/annotations": "^2.0",
+                "doctrine/collections": "^1.6 || ^2.1",
+                "doctrine/common": "^2.7 || ^3.0",
+                "doctrine/dbal": "^3.3.8",
+                "doctrine/lexer": "^2.0 || ^3.0",
+                "doctrine/mongodb-odm": "^2.4.3",
+                "doctrine/orm": "^2.16.0",
+                "doctrine/persistence": "^2.2.1 || ^3.4.3",
+                "gedmo/doctrine-extensions": "^3.8",
+                "nesbot/carbon": "^2.49",
+                "php-parallel-lint/php-parallel-lint": "^1.2",
+                "phpstan/phpstan-deprecation-rules": "^2.0.2",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
+                "phpunit/phpunit": "^9.6.20",
+                "ramsey/uuid": "^4.2",
+                "shipmonk/name-collision-detector": "^2.1",
+                "symfony/cache": "^5.4",
+                "symfony/uid": "^5.4 || ^6.4 || ^7.3"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon",
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PHPStan\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Doctrine extensions for PHPStan",
+            "keywords": [
+                "static analysis"
+            ],
+            "support": {
+                "issues": "https://github.com/phpstan/phpstan-doctrine/issues",
+                "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.7"
+            },
+            "time": "2026-12-08T10:09:00+00:00",
+            "published-time": "2026-12-08T10:22:06+00:00"
+        },
+        {
+            "name": "phpstan/phpstan-symfony",
+            "version": "2.1.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpstan/phpstan-symfony.git",
+                "reference": "d0a60f66219bc0a26e68e015107ec16496600e61"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpstan/phpstan-symfony/zipball/d0a60f66219bc0a26e68e015107ec16496600e61",
+                "reference": "d0a60f66219bc0a26e68e015107ec16496600e61",
+                "shasum": ""
+            },
+            "require": {
+                "ext-simplexml": "*",
+                "php": "^7.4 || ^8.0",
+                "phpstan/phpstan": "^2.3"
+            },
+            "conflict": {
+                "symfony/framework-bundle": "<3.0"
+            },
+            "require-dev": {
+                "php-parallel-lint/php-parallel-lint": "^1.2",
+                "phpstan/phpstan-phpunit": "^2.0.13",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": "^9.6",
+                "psr/container": "1.1.2",
+                "symfony/config": "^5.4 || ^6.1",
+                "symfony/console": "^5.4 || ^6.1",
+                "symfony/dependency-injection": "^5.4 || ^6.1",
+                "symfony/form": "^5.4 || ^6.1",
+                "symfony/framework-bundle": "^5.4 || ^6.1",
+                "symfony/http-foundation": "^5.4 || ^6.1",
+                "symfony/messenger": "^5.4",
+                "symfony/polyfill-php80": "^1.24",
+                "symfony/serializer": "^5.4",
+                "symfony/service-contracts": "^2.2.0"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon",
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PHPStan\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Lukáš Unger",
+                    "email": "looky.msc@gmail.com",
+                    "homepage": "https://lookyman.net"
+                }
+            ],
+            "description": "Symfony Framework extensions and rules for PHPStan",
+            "keywords": [
+                "static analysis"
+            ],
+            "support": {
+                "issues": "https://github.com/phpstan/phpstan-symfony/issues",
+                "source": "https://github.com/phpstan/phpstan-symfony/tree/2.1.3"
+            },
+            "time": "2026-11-29T19:04:11+00:00",
+            "published-time": "2026-11-29T19:07:04+00:00"
+        },
+        {
             "name": "symfony/maker-bundle",
             "version": "1.68.0",
             "source": {
@@ -8459,5 +8348,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
