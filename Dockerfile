@@ -61,7 +61,8 @@ ENV FRANKENPHP_WORKER_CONFIG=watch
 # dev dependencies
 RUN <<-EOF
 	mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
-	install-php-extensions xdebug
+	# xdebug est optionnel (debug pas a pas) : si pecl.php.net ne repond pas, on continue sans
+	install-php-extensions xdebug || echo "xdebug non installe (pecl.php.net injoignable), on continue sans"
 	useradd -m -s /bin/bash nonroot
 	git config --system --add safe.directory /app
 EOF
