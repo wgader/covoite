@@ -109,19 +109,6 @@ final class TextRules
         ];
     }
 
-    /** Verifie un texte hors formulaire (motif d'annulation, message...). Renvoie un message d'erreur ou null. */
-    public static function check(string $value, int $max, bool $multiline = true): ?string
-    {
-        if (mb_strlen($value) > $max) {
-            return 'Texte trop long (' . $max . ' caracteres maximum).';
-        }
-        if (!preg_match($multiline ? self::MULTI_LINE : self::SINGLE_LINE, $value)) {
-            return 'Le texte contient des caracteres invisibles ou non autorises.';
-        }
-
-        return null;
-    }
-
     /** @return Constraint[] */
     private static function base(string $what, bool $required, int $min, int $max, array $extra): array
     {

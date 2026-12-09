@@ -230,7 +230,7 @@ final class TripController extends AbstractController
     {
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
-        if (!$this->isCsrfTokenValid('complete-trip-' . $trip->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('complete-trip-' . $trip->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Token invalide. Reessayez.');
 
             return $back;
@@ -309,7 +309,7 @@ final class TripController extends AbstractController
     #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
     public function cancel(Trip $trip, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
     {
-        if (!$this->isCsrfTokenValid('cancel-trip-' . $trip->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('cancel-trip-' . $trip->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Token invalide. Reessayez.');
 
             return $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);

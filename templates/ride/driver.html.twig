@@ -189,18 +189,18 @@
                         </a>
 
                         {% if isUpcoming %}
-                            <form method="post" action="{{ path('app_booking_cancel_driver', {id: b.id}) }}"
-                                  data-confirm="{{ b.seats > 1 ? 'Ses ' ~ b.seats ~ ' places seront remises' : 'Sa place sera remise' }} en ligne. Pensez a lui expliquer pourquoi."
-                                  data-confirm-title="Retirer {{ p.firstName }} du trajet ?"
-                                  data-confirm-button="Retirer le passager"
-                                  data-confirm-tone="danger"
-                                  data-confirm-reason="Motif (visible par le passager)">
-                                <input type="hidden" name="_token" value="{{ csrf_token('cancel-booking-driver-' ~ b.id) }}">
+                            {{ form_start(removeForms[b.id], {attr: {
+                                'data-confirm': (b.seats > 1 ? 'Ses ' ~ b.seats ~ ' places seront remises' : 'Sa place sera remise') ~ ' en ligne. Pensez a lui expliquer pourquoi.',
+                                'data-confirm-title': 'Retirer ' ~ p.firstName ~ ' du trajet ?',
+                                'data-confirm-button': 'Retirer le passager',
+                                'data-confirm-tone': 'danger',
+                                'data-confirm-reason': 'Motif (visible par le passager)',
+                            }}) }}
                                 <button aria-label="Retirer {{ p.firstName }}"
                                         class="w-9 h-9 rounded-full border border-black/10 text-brand/60 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M3 21v-1a6 6 0 0 1 12 0v1M17 11h5"/></svg>
                                 </button>
-                            </form>
+                            {{ form_end(removeForms[b.id]) }}
                         {% endif %}
                     </div>
                 </div>

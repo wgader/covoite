@@ -167,7 +167,7 @@
                         </p>
                     {% endif %}
 
-                    {% if app.user and not isDriver %}
+                    {% if is_granted('USER_CONTACT', driver) %}
                         <a href="{{ path('app_message_thread', {id: driver.id, trip: trip.id}) }}"
                            class="flex items-center justify-center gap-2 w-full border border-brand/15 hover:border-brand/40 text-brand font-semibold text-sm py-3 rounded-full transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>

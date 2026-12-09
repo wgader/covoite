@@ -100,7 +100,7 @@ final class VehicleController extends AbstractController
         EntityManagerInterface $em,
         TripRepository $tripRepo,
     ): Response {
-        if (!$this->isCsrfTokenValid('delete-vehicle-' . $vehicle->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('delete-vehicle-' . $vehicle->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Token invalide.');
             return $this->redirectToRoute('app_vehicle_index');
         }

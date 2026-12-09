@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Enum\TripStatus;
+use App\Form\DeleteAccountFormType;
 use App\Form\ProfileFormType;
 use App\Repository\TripRepository;
 use App\Security\Voter\UserVoter;
@@ -93,6 +94,10 @@ final class ProfileController extends AbstractController
             'user'          => $user,
             'isMe'          => $isMe,
             'profileForm'   => $form,
+            // Fenetre "Supprimer mon compte" (uniquement sur mon profil)
+            'deleteForm'    => $isMe ? $this->createForm(DeleteAccountFormType::class, null, [
+                'action' => $this->generateUrl('app_account_delete'),
+            ]) : null,
             'editing'       => $form !== null && $form->isSubmitted() && !$form->isValid(),
             'reviews'       => array_slice($reviews->toArray(), 0, 6),
             'reviewCount'   => count($reviews),

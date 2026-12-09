@@ -8,16 +8,17 @@ use App\Entity\Message;
 use App\Entity\Trip;
 use App\Entity\User;
 use App\Enum\ConversationType;
+use App\Form\MessageFormType;
 use App\Repository\MessageRepository;
 use App\Security\Voter\MessageVoter;
 use App\Security\Voter\UserVoter;
 use App\Service\LivePublisher;
-use App\Validator\TextRules;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -27,8 +28,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class MessageController extends AbstractController
 {
-    private const MAX_LENGTH = 2000;
-
     // ── BOITE DE RECEPTION ─────────────────────────────────────────────────
     #[Route('', name: 'app_messages', methods: ['GET'])]
     public function inbox(MessageRepository $repo, #[CurrentUser] User $me): Response
@@ -53,51 +52,38 @@ final class MessageController extends AbstractController
         RateLimiterFactoryInterface $messagesLimiter,
         LivePublisher $live,
         #[CurrentUser] User $me,
+        // ?trip=12 quand on ecrit depuis la page d'un trajet
+        #[MapQueryParameter] int $trip = 0,
     ): Response {
         // La conversation n'est creee qu'au PREMIER message envoye (pas en ouvrant la page)
         $conversation = $repo->findConversationBetween($me, $partner);
 
+        // Contexte trajet : celui de la conversation, sinon celui de l'URL... seulement si c'est le trajet de l'un de nous deux
+        $context = $conversation?->getTrip() ?? $this->sharedTrip($em, $trip, $me, $partner);
+
+        $message = new Message();
+        $form    = $this->createForm(MessageFormType::class, $message, [
+            'action' => $this->generateUrl('app_message_thread', array_filter(['id' => $partner->getId(), 'trip' => $context?->getId()])),
+        ]);
+        $form->handleRequest($request);
+
         // ── Envoi d'un message ──
-        if ($request->isMethod('POST')) {
-            $back    = $this->redirectToRoute('app_message_thread', ['id' => $partner->getId()]);
-            $content = trim($request->request->getString('body'));
-
-            if (!$this->isCsrfTokenValid('send-message', $request->request->getString('_token'))) {
-                $this->addFlash('error', 'Session expiree, reessayez.');
-
-                return $back;
-            }
-            if ($content === '') {
-                $this->addFlash('error', 'Le message est vide.');
-
-                return $back;
-            }
-            $error = TextRules::check($content, self::MAX_LENGTH);
-            if ($error !== null) {
-                $this->addFlash('error', $error);
-
-                return $back;
-            }
+        if ($form->isSubmitted() && $form->isValid()) {
             if (!$messagesLimiter->create('user-' . $me->getId())->consume()->isAccepted()) {
                 $this->addFlash('error', 'Vous envoyez trop de messages. Patientez une minute.');
 
-                return $back;
+                return $this->redirectToRoute('app_message_thread', ['id' => $partner->getId()]);
             }
 
             $conversation ??= $this->createConversation($em, $me, $partner);
-
-            // Si on ecrit depuis un trajet, on le rattache... seulement si c'est le trajet de l'un de nous deux
-            $trip = $this->sharedTrip($em, $request->request->getInt('trip_id'), $me, $partner);
-            if ($trip !== null && $conversation->getTrip() === null) {
-                $conversation->setTrip($trip);
+            if ($context !== null && $conversation->getTrip() === null) {
+                $conversation->setTrip($context);
             }
 
-            $msg = new Message();
-            $msg->setSender($me);
-            $msg->setConversation($conversation);
-            $msg->setContent($content);
-            $msg->setSentAt(new \DateTimeImmutable());
-            $em->persist($msg);
+            $message->setSender($me);
+            $message->setConversation($conversation);
+            $message->setSentAt(new \DateTimeImmutable());
+            $em->persist($message);
 
             $this->participant($conversation, $me)?->setLastReadAt(new \DateTimeImmutable());
             $em->flush();
@@ -107,28 +93,26 @@ final class MessageController extends AbstractController
             $live->publish($partner, 'message', ['from' => $me->getId(), 'unread' => $repo->countUnreadFor($partner)]);
             $live->publish($me, 'message', ['from' => $me->getId(), 'unread' => $repo->countUnreadFor($me)]);
 
-            return $back;
+            return $this->redirectToRoute('app_message_thread', ['id' => $partner->getId()]);
         }
 
-        // ── Affichage : j'ouvre la conversation = je l'ai lue ──
+        // ── Affichage (ou message refuse : on reaffiche avec l'erreur sous le champ) ──
+        // J'ouvre la conversation = je l'ai lue
         $myCp = $conversation !== null ? $this->participant($conversation, $me) : null;
-        if ($myCp) {
+        if ($myCp !== null) {
             $myCp->setLastReadAt(new \DateTimeImmutable());
             $em->flush();
         }
-
-        // Contexte trajet : celui de la conversation, sinon celui passe dans l'URL (?trip=9)
-        $trip = $conversation?->getTrip() ?? $this->sharedTrip($em, $request->query->getInt('trip'), $me, $partner);
 
         return $this->render('message/thread.html.twig', [
             'conversations'   => $repo->findConversationsFor($me),
             'activePartnerId' => $partner->getId(),
             'partner'         => $partner,
             'thread'          => $conversation !== null ? $repo->findMessagesInConversation($conversation) : [],
-            'trip'            => $trip,
+            'trip'            => $context,
             'partnerLastRead' => $conversation !== null ? $this->participant($conversation, $partner)?->getLastReadAt() : null,
-            'maxLength'       => self::MAX_LENGTH,
-        ]);
+            'messageForm'     => $form,
+        ], new Response(null, $form->isSubmitted() ? 422 : 200));
     }
 
     private function createConversation(EntityManagerInterface $em, User $me, User $partner): Conversation
@@ -192,7 +176,7 @@ final class MessageController extends AbstractController
             ? $this->redirectToRoute('app_message_thread', ['id' => $partnerId])
             : $this->redirectToRoute('app_messages');
 
-        if (!$this->isCsrfTokenValid('delete-message-' . $message->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('delete-message-' . $message->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Session expiree, reessayez.');
 
             return $back;

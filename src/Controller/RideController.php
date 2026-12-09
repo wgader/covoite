@@ -7,6 +7,7 @@ use App\Entity\Trip;
 use App\Entity\User;
 use App\Enum\BookingStatus;
 use App\Enum\TripStatus;
+use App\Form\CancelReasonFormType;
 use App\Repository\BookingRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\TripRepository;
@@ -157,6 +158,16 @@ final class RideController extends AbstractController
             }
         }
 
+        // Un formulaire "retirer ce passager" (avec motif) par passager confirme
+        $removeForms = [];
+        foreach ($confirmed as $b) {
+            if ($b->getStatus() === BookingStatus::Confirmed) {
+                $removeForms[$b->getId()] = $this->createForm(CancelReasonFormType::class, null, [
+                    'action' => $this->generateUrl('app_booking_cancel_driver', ['id' => $b->getId()]),
+                ])->createView();
+            }
+        }
+
         // Reservations deja notees par moi (pour ne pas proposer 2 fois "Laisser un avis")
         $reviewedBookingIds = array_map(
             fn ($r) => $r->getBooking()->getId(),
@@ -174,6 +185,7 @@ final class RideController extends AbstractController
             'total'              => $total,
             'earnings'           => $earnings,
             'reviewedBookingIds' => $reviewedBookingIds,
+            'removeForms'        => $removeForms,
             'tripMap'            => $mapFactory->create($trip),
         ]);
     }
@@ -205,6 +217,9 @@ final class RideController extends AbstractController
             'hasReviewed' => $hasReviewed,
             'avgRating'   => $avgRating,
             'reviewCount' => count($reviews),
+            'cancelForm'  => $this->createForm(CancelReasonFormType::class, null, [
+                'action' => $this->generateUrl('app_booking_cancel', ['id' => $booking->getId()]),
+            ]),
             'tripMap'     => $mapFactory->create($trip),
         ]);
     }

@@ -153,18 +153,18 @@
         </a>
 
         {% if isUpcoming %}
-            <form method="post" action="{{ path('app_booking_cancel', {id: booking.id}) }}"
-                  data-confirm="Votre place sera liberee et {{ driver.firstName }} sera prevenu(e)."
-                  data-confirm-title="Annuler votre reservation ?"
-                  data-confirm-button="Oui, annuler"
-                  data-confirm-tone="danger"
-                  data-confirm-reason="Un mot pour le conducteur (optionnel)">
-                <input type="hidden" name="_token" value="{{ csrf_token('cancel-booking-' ~ booking.id) }}">
+            {{ form_start(cancelForm, {attr: {
+                'data-confirm': 'Votre place sera liberee et ' ~ driver.firstName ~ ' sera prevenu(e).',
+                'data-confirm-title': 'Annuler votre reservation ?',
+                'data-confirm-button': 'Oui, annuler',
+                'data-confirm-tone': 'danger',
+                'data-confirm-reason': 'Un mot pour le conducteur (optionnel)',
+            }}) }}
                 <button class="w-full flex items-center justify-between px-5 py-4 hover:bg-red-50/60 transition text-left">
                     <span class="text-sm font-bold text-red-600">Annuler ma reservation</span>
                     <svg class="w-5 h-5 text-red-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
-            </form>
+            {{ form_end(cancelForm) }}
         {% endif %}
     </section>
 </div>

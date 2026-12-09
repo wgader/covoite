@@ -9,10 +9,10 @@ use App\Enum\BookingStatus;
 use App\Enum\CancelledBy;
 use App\Enum\TripStatus;
 use App\Form\BookingFormType;
+use App\Form\CancelReasonFormType;
 use App\Enum\NotificationType;
 use App\Security\Voter\BookingVoter;
 use App\Service\NotificationService;
-use App\Validator\TextRules;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -125,9 +125,8 @@ final class BookingController extends AbstractController
     {
         $back = $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
 
-        if (!$this->isCsrfTokenValid('cancel-booking-' . $booking->getId(), $request->request->getString('_token'))) {
-            $this->addFlash('error', 'Token invalide. Reessayez.');
-
+        $reason = $this->submittedReason($request);
+        if ($reason === false) {
             return $back;
         }
 
@@ -137,11 +136,6 @@ final class BookingController extends AbstractController
             || $trip->getDepartureAt() <= new \DateTimeImmutable()) {
             $this->addFlash('error', 'Cette reservation ne peut plus etre annulee.');
 
-            return $back;
-        }
-
-        $reason = $this->reason($request);
-        if ($reason === false) {
             return $back;
         }
 
@@ -173,7 +167,7 @@ final class BookingController extends AbstractController
 
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
-        if (!$this->isCsrfTokenValid('confirm-booking-' . $booking->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('confirm-booking-' . $booking->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Token invalide. Reessayez.');
 
             return $back;
@@ -230,7 +224,7 @@ final class BookingController extends AbstractController
 
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
-        if (!$this->isCsrfTokenValid('refuse-booking-' . $booking->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('refuse-booking-' . $booking->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Token invalide. Reessayez.');
 
             return $back;
@@ -266,20 +260,14 @@ final class BookingController extends AbstractController
 
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
-        if (!$this->isCsrfTokenValid('cancel-booking-driver-' . $booking->getId(), $request->request->getString('_token'))) {
-            $this->addFlash('error', 'Token invalide. Reessayez.');
-
+        $reason = $this->submittedReason($request);
+        if ($reason === false) {
             return $back;
         }
 
         if ($booking->getStatus() !== BookingStatus::Confirmed || $trip->getDepartureAt() <= new \DateTimeImmutable()) {
             $this->addFlash('error', 'Ce passager ne peut plus etre retire.');
 
-            return $back;
-        }
-
-        $reason = $this->reason($request);
-        if ($reason === false) {
             return $back;
         }
 
@@ -308,21 +296,31 @@ final class BookingController extends AbstractController
         return $trip->getDepartureCity() . ' → ' . $trip->getArrivalCity() . ' (' . $trip->getDepartureAt()->format('d/m \a H\hi') . ')';
     }
 
-    /** Motif d'annulation (optionnel). false = texte refuse (un message d'erreur est deja affiche). */
-    private function reason(Request $request): string|false|null
+    /**
+     * Lit le formulaire "motif d'annulation" (CancelReasonFormType : jeton CSRF + motif facultatif).
+     * Renvoie le motif (ou null s'il est vide), ou false si le formulaire est refuse (message d'erreur deja affiche).
+     */
+    private function submittedReason(Request $request): string|false|null
     {
-        $reason = trim($request->request->getString('reason'));
-        if ($reason === '') {
-            return null;
+        $form = $this->createForm(CancelReasonFormType::class);
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted()) {
+            $this->addFlash('error', 'Formulaire manquant. Reessayez.');
+
+            return false;
         }
-        $error = TextRules::check($reason, 255);
-        if ($error !== null) {
-            $this->addFlash('error', 'Motif : ' . $error);
+        if (!$form->isValid()) {
+            foreach ($form->getErrors(true) as $error) {
+                $this->addFlash('error', $error->getMessage());
+            }
 
             return false;
         }
 
-        return $reason;
+        $reason = trim((string) $form->get('reason')->getData());
+
+        return $reason !== '' ? $reason : null;
     }
 
     /** Rend les places d'une reservation confirmee et rouvre le trajet s'il etait complet. */

@@ -302,7 +302,8 @@
            data-confirm-title="Annuler ce trajet ?"
            data-confirm-button="Oui, annuler"
            data-confirm-tone="danger"                  (optionnel : rouge)
-           data-confirm-reason="Motif (optionnel)">    (optionnel : ajoute un champ texte envoye en "reason")
+           data-confirm-reason="Motif (optionnel)">    (optionnel : affiche un champ texte, recopie dans le champ
+                                                       [data-confirm-reason-field] du formulaire, voir CancelReasonFormType)
 #}
 <div id="confirm-modal" hidden class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div data-modal-backdrop class="anim-fade absolute inset-0 bg-brand/40 backdrop-blur-sm"></div>
@@ -419,16 +420,9 @@
 
     okBtn.addEventListener('click', () => {
         if (!pendingForm) return;
-        if (pendingForm.dataset.confirmReason) {
-            let input = pendingForm.querySelector('input[name="reason"]');
-            if (!input) {
-                input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'reason';
-                pendingForm.appendChild(input);
-            }
-            input.value = reason.value.trim();
-        }
+        // Le motif saisi dans la fenetre est recopie dans le champ cache du formulaire Symfony (CancelReasonFormType)
+        const reasonField = pendingForm.querySelector('[data-confirm-reason-field]');
+        if (reasonField) reasonField.value = reason.value.trim();
         pendingForm.dataset.confirmed = '1';
         okBtn.disabled = true;
         pendingForm.submit();
