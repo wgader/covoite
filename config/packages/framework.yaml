@@ -2,8 +2,13 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # La session ne demarre que si on la lit ou l'ecrit.
+    # Cookie de session : inaccessible au JavaScript (httponly), envoye uniquement en HTTPS quand le site
+    # est en HTTPS (secure: auto) et jamais par un formulaire venant d'un autre site (samesite: lax).
+    session:
+        cookie_httponly: true
+        cookie_secure: auto
+        cookie_samesite: lax
 
     #esi: true
     #fragments: true

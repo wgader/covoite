@@ -15,8 +15,8 @@ use App\Security\Voter\BookingVoter;
 use App\Security\Voter\TripVoter;
 use App\Service\TripMapFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -34,17 +34,15 @@ final class RideController extends AbstractController
     // ── LISTE ──────────────────────────────────────────────────────────────
     #[Route('', name: 'app_rides', methods: ['GET'])]
     public function index(
-        Request $request,
         TripRepository $tripRepo,
         BookingRepository $bookingRepo,
         #[CurrentUser] User $user,
+        // Onglet affiche : a-venir, passes ou annules (?onglet=passes)
+        #[MapQueryParameter] string $onglet = 'a-venir',
     ): Response {
         $now  = new \DateTimeImmutable();
 
-        $tab = $request->query->getString('onglet', 'a-venir');
-        if (!in_array($tab, self::TABS, true)) {
-            $tab = 'a-venir';
-        }
+        $tab = in_array($onglet, self::TABS, true) ? $onglet : 'a-venir';
 
         $items = [];
 

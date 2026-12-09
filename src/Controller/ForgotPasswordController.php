@@ -13,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -109,12 +110,17 @@ final class ForgotPasswordController extends AbstractController
 
     // ── 2. Le lien de l'e-mail : verification puis redirection vers une adresse propre ──
     #[Route('/mot-de-passe-oublie/lien', name: 'app_reset_password_check', methods: ['GET'])]
-    public function check(Request $request, UriSigner $signer, UserRepository $users): Response
-    {
-        $user = $users->find($request->query->getInt('id'));
+    public function check(
+        Request $request,
+        UriSigner $signer,
+        UserRepository $users,
+        #[MapQueryParameter] int $id = 0,
+        #[MapQueryParameter] string $h = '',
+    ): Response {
+        $user = $users->find($id);
 
-        // checkRequest() verifie la signature ET la date d'expiration
-        if (!$signer->checkRequest($request) || $user === null || !hash_equals($this->fingerprint($user), $request->query->getString('h'))) {
+        // checkRequest() verifie la signature (toute l'URL) ET la date d'expiration
+        if (!$signer->checkRequest($request) || $user === null || !hash_equals($this->fingerprint($user), $h)) {
             $this->addFlash('error', 'Ce lien n\'est plus valable (expire ou deja utilise). Demandez-en un nouveau.');
 
             return $this->redirectToRoute('app_forgot_password');

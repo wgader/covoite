@@ -125,12 +125,20 @@ final class TripManager
         $this->em->flush();
     }
 
-    /** Pas plus de places que le vehicule n'en a (moins le conducteur). */
+    /**
+     * Places restantes + places deja confirmees <= places du vehicule moins le conducteur.
+     * (Sans ca, un conducteur avec 2 passagers confirmes dans une 5 places pourrait remettre 4 places en ligne.)
+     */
     private function capSeatsToVehicle(Trip $trip): void
     {
         $vehicle = $trip->getVehicle();
-        if ($vehicle !== null && $trip->getAvailableSeats() > $vehicle->getSeats() - 1) {
-            $trip->setAvailableSeats($vehicle->getSeats() - 1);
+        if ($vehicle === null) {
+            return;
+        }
+
+        $max = max(0, $vehicle->getSeats() - 1 - $trip->getConfirmedSeats());
+        if ($trip->getAvailableSeats() > $max) {
+            $trip->setAvailableSeats($max);
         }
     }
 }
