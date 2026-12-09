@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Review;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,28 +17,60 @@ class ReviewRepository extends ServiceEntityRepository
         parent::__construct($registry, Review::class);
     }
 
-//    /**
-//     * @return Review[] Returns an array of Review objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Note moyenne et nombre d'avis visibles (ni supprimes, ni suspendus) de chaque membre, en UNE requete.
+     *
+     * @param User[] $users
+     *
+     * @return array<int, array{avg: float, count: int}> indexe par id du membre (absent = aucun avis)
+     */
+    public function ratingsFor(array $users): array
+    {
+        if ($users === []) {
+            return [];
+        }
 
-//    public function findOneBySomeField($value): ?Review
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        $rows = $this->createQueryBuilder('r')
+            ->select('IDENTITY(r.target) AS userId', 'AVG(r.rating) AS avg', 'COUNT(r.id) AS total')
+            ->where('r.target IN (:users)')
+            ->andWhere('r.deletedAt IS NULL')
+            ->andWhere('r.suspendedAt IS NULL')
+            ->setParameter('users', $users)
+            ->groupBy('r.target')
+            ->getQuery()
+            ->getArrayResult();
+
+        $ratings = [];
+        foreach ($rows as $row) {
+            $ratings[(int) $row['userId']] = ['avg' => round((float) $row['avg'], 1), 'count' => (int) $row['total']];
+        }
+
+        return $ratings;
+    }
+
+    /** @return array{avg: float, count: int}|null */
+    public function ratingFor(User $user): ?array
+    {
+        return $this->ratingsFor([$user])[$user->getId()] ?? null;
+    }
+
+    /**
+     * Derniers avis visibles recus par un membre.
+     *
+     * @return Review[]
+     */
+    public function findVisibleFor(User $user, int $limit): array
+    {
+        return $this->createQueryBuilder('r')
+            ->addSelect('a')
+            ->join('r.author', 'a')
+            ->where('r.target = :user')
+            ->andWhere('r.deletedAt IS NULL')
+            ->andWhere('r.suspendedAt IS NULL')
+            ->setParameter('user', $user)
+            ->orderBy('r.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }

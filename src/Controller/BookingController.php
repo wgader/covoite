@@ -5,16 +5,10 @@ namespace App\Controller;
 use App\Entity\Booking;
 use App\Entity\Trip;
 use App\Entity\User;
-use App\Enum\BookingStatus;
-use App\Enum\CancelledBy;
-use App\Enum\TripStatus;
 use App\Form\BookingFormType;
 use App\Form\CancelReasonFormType;
-use App\Enum\NotificationType;
 use App\Security\Voter\BookingVoter;
-use App\Service\NotificationService;
-use Doctrine\DBAL\LockMode;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\BookingManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,278 +16,131 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Reservations : le passager demande / annule, le conducteur accepte / refuse / retire.
+ * Les droits sont verifies par BookingVoter (#[IsGranted]), les regles metier par BookingManager.
+ */
 final class BookingController extends AbstractController
 {
-    // ── CREER UNE RESERVATION ──────────────────────────────────────────────
+    public function __construct(private readonly BookingManager $manager)
+    {
+    }
+
+    // ── DEMANDER A RESERVER ────────────────────────────────────────────────
     #[Route('/trajets/{id}/reserver', name: 'app_booking_create', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function new(Trip $trip, Request $request, EntityManagerInterface $em, NotificationService $notifier, #[CurrentUser] User $user): Response
-    {        $back = $this->redirectToRoute('app_trip_show', ['id' => $trip->getId()]);
+    public function new(Trip $trip, Request $request, #[CurrentUser] User $user): Response
+    {
+        $problem = $this->manager->cannotBook($trip, $user);
+        if ($problem !== null) {
+            $this->addFlash('error', $problem);
 
-        if ($trip->getDriver()?->getId() === $user->getId()) {
-            $this->addFlash('error', 'Vous ne pouvez pas reserver votre propre trajet.');
-
-            return $back;
+            return $this->redirectToRoute('app_trip_show', ['id' => $trip->getId()]);
         }
 
-        if ($trip->getStatus() !== TripStatus::Active
-            || $trip->getDeletedAt() !== null
-            || $trip->getDepartureAt() <= new \DateTimeImmutable()) {
-            $this->addFlash('error', 'Ce trajet n\'est plus disponible a la reservation.');
+        // Une seule reservation en cours par passager et par trajet
+        $existing = $this->manager->bookingOf($trip, $user);
+        if ($existing !== null) {
+            $this->addFlash('info', 'Vous avez deja une reservation sur ce trajet.');
 
-            return $back;
+            return $this->redirectToRoute('app_ride_passenger', ['id' => $existing->getId()]);
         }
 
-        if ($trip->getAvailableSeats() < 1) {
-            $this->addFlash('error', 'Il n\'y a plus de place sur ce trajet.');
-
-            return $back;
-        }
-
-        // Une seule reservation active par passager et par trajet
-        foreach ($trip->getBookings() as $existing) {
-            if ($existing->getPassenger()?->getId() === $user->getId()
-                && in_array($existing->getStatus(), [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
-                $this->addFlash('info', 'Vous avez deja une reservation sur ce trajet.');
-
-                return $this->redirectToRoute('app_ride_passenger', ['id' => $existing->getId()]);
-            }
-        }
-
-        $form = $this->createForm(BookingFormType::class, null, [
-            'max_seats' => $trip->getAvailableSeats(),
-        ]);
+        $form = $this->createForm(BookingFormType::class, null, ['max_seats' => $trip->getAvailableSeats()]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $seats  = (int) $form->get('seats')->getData();
+            $result = $this->manager->request($trip, $user, (int) $form->get('seats')->getData(), $form->get('message')->getData());
 
-            // Le trajet a pu se remplir pendant que la page etait ouverte
-            $em->refresh($trip);
-            if ($seats > $trip->getAvailableSeats() || $trip->getStatus() !== TripStatus::Active) {
-                $this->addFlash('error', 'Il ne reste plus assez de places sur ce trajet.');
+            if (is_string($result)) {
+                $this->addFlash('error', $result);
 
-                return $back;
+                return $this->redirectToRoute('app_trip_show', ['id' => $trip->getId()]);
             }
-            $amount = round((float) $trip->getPrice() * $seats, 2);
-            $fee    = round($amount * 0.10, 2);
-
-            $booking = new Booking();
-            $booking->setTrip($trip);
-            $booking->setPassenger($user);
-            $booking->setSeats($seats);
-            $booking->setAmount((string) $amount);
-            $booking->setPlatformFee((string) $fee);
-            $booking->setDriverEarns((string) round($amount - $fee, 2));
-            $booking->setStatus(BookingStatus::Pending);
-            $booking->setMessage($form->get('message')->getData());
-            $booking->setCreatedAt(new \DateTimeImmutable());
-
-            $em->persist($booking);
-
-            $notifier->notify($trip->getDriver(), NotificationType::BookingRequested,
-                $user->getFirstName() . ' demande ' . $seats . ' place' . ($seats > 1 ? 's' : '') . ' pour votre trajet '
-                . $this->routeLabel($trip) . '. Acceptez ou refusez sa demande.',
-                'app_ride_driver', ['id' => $trip->getId()]);
-
-            $em->flush();
 
             $this->addFlash('success', 'Demande envoyee. Le conducteur va vous repondre.');
 
-
-            return $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
+            return $this->redirectToRoute('app_ride_passenger', ['id' => $result->getId()]);
         }
 
         return $this->render('booking/new.html.twig', [
             'trip'        => $trip,
             'bookingForm' => $form,
-        ]);
-    }
-
-    // ── ANCIENNE PAGE DETAIL -> redirige vers "Mes trajets" ────────────────
-    #[Route('/reservations/{id}', name: 'app_booking_show', requirements: ['id' => '\d+'])]
-    #[IsGranted(BookingVoter::PASSENGER, subject: 'booking')]
-    public function show(Booking $booking): Response
-    {
-        return $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
+        ], new Response(null, $form->isSubmitted() ? 422 : 200));
     }
 
     // ── ANNULER MA RESERVATION (passager) ──────────────────────────────────
     #[Route('/reservations/{id}/annuler', name: 'app_booking_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::PASSENGER, subject: 'booking')]
-    public function cancel(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
+    public function cancel(Booking $booking, Request $request): Response
     {
-        $back = $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
-
         $reason = $this->submittedReason($request);
-        if ($reason === false) {
-            return $back;
+        if ($reason !== false && $this->done($this->manager->cancelByPassenger($booking, $reason), 'Votre reservation est annulee.')) {
+            return $this->redirectToRoute('app_rides', ['onglet' => 'annules']);
         }
 
-        $trip = $booking->getTrip();
-
-        if (!in_array($booking->getStatus(), [BookingStatus::Pending, BookingStatus::Confirmed], true)
-            || $trip->getDepartureAt() <= new \DateTimeImmutable()) {
-            $this->addFlash('error', 'Cette reservation ne peut plus etre annulee.');
-
-            return $back;
-        }
-
-        $this->releaseSeats($booking);
-
-        $booking->setStatus(BookingStatus::Cancelled);
-        $booking->setCancelledBy(CancelledBy::Passenger);
-        $booking->setCancelledAt(new \DateTimeImmutable());
-        $booking->setCancelledReason($reason);
-
-        $notifier->notify($trip->getDriver(), NotificationType::BookingCancelled,
-            $booking->getPassenger()->getFirstName() . ' a annule sa reservation pour ' . $this->routeLabel($trip) . '.'
-            . ($reason ? ' Motif : « ' . $reason . ' »' : ''),
-            'app_ride_driver', ['id' => $trip->getId()]);
-
-        $em->flush();
-
-        $this->addFlash('success', 'Votre reservation est annulee.');
-
-        return $this->redirectToRoute('app_rides', ['onglet' => 'annules']);
+        return $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
     }
 
     // ── ACCEPTER UNE DEMANDE (conducteur) ──────────────────────────────────
     #[Route('/reservations/{id}/confirmer', name: 'app_booking_confirm', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
-    public function confirm(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
+    public function confirm(Booking $booking, Request $request): Response
     {
-        $trip = $booking->getTrip();
-
-        $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
-
-        if (!$this->isCsrfTokenValid('confirm-booking-' . $booking->getId(), $request->getPayload()->getString('_token'))) {
-            $this->addFlash('error', 'Token invalide. Reessayez.');
-
-            return $back;
+        if ($this->validToken('confirm-booking-', $booking, $request)) {
+            $this->done($this->manager->confirm($booking), $booking->getPassenger()->getFirstName() . ' fait maintenant partie du trajet.');
         }
 
-        if ($booking->getStatus() !== BookingStatus::Pending || $trip->getDepartureAt() <= new \DateTimeImmutable()) {
-            $this->addFlash('error', 'Cette demande ne peut plus etre acceptee.');
-
-            return $back;
-        }
-
-        // Transaction + verrou sur le trajet : si deux demandes sont acceptees au meme moment
-        // (deux onglets, double clic), la 2e attend la 1re et relit le VRAI nombre de places.
-        // Sans ca, on pourrait accepter plus de passagers qu'il n'y a de places.
-        $accepted = $em->wrapInTransaction(function () use ($em, $trip, $booking): bool {
-            $em->refresh($trip, LockMode::PESSIMISTIC_WRITE);
-            $em->refresh($booking);
-
-            if ($booking->getStatus() !== BookingStatus::Pending || $booking->getSeats() > $trip->getAvailableSeats()) {
-                return false;
-            }
-
-            $booking->setStatus(BookingStatus::Confirmed);
-            $trip->setAvailableSeats($trip->getAvailableSeats() - $booking->getSeats());
-            if ($trip->getAvailableSeats() === 0) {
-                $trip->setStatus(TripStatus::Full);
-            }
-
-            return true; // wrapInTransaction() fait le flush et le commit
-        });
-
-        if (!$accepted) {
-            $this->addFlash('error', 'Il ne reste pas assez de places pour accepter cette demande.');
-
-            return $back;
-        }
-
-        $notifier->notify($booking->getPassenger(), NotificationType::BookingConfirmed,
-            $trip->getDriver()->getFirstName() . ' a accepte votre demande pour ' . $this->routeLabel($trip) . '. Bon voyage !',
-            'app_ride_passenger', ['id' => $booking->getId()]);
-        $em->flush();
-
-        $this->addFlash('success', $booking->getPassenger()->getFirstName() . ' fait maintenant partie du trajet.');
-
-        return $back;
+        return $this->redirectToRoute('app_ride_driver', ['id' => $booking->getTrip()->getId()]);
     }
 
     // ── REFUSER UNE DEMANDE (conducteur) ───────────────────────────────────
     #[Route('/reservations/{id}/refuser', name: 'app_booking_refuse', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
-    public function refuse(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
+    public function refuse(Booking $booking, Request $request): Response
     {
-        $trip = $booking->getTrip();
-
-        $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
-
-        if (!$this->isCsrfTokenValid('refuse-booking-' . $booking->getId(), $request->getPayload()->getString('_token'))) {
-            $this->addFlash('error', 'Token invalide. Reessayez.');
-
-            return $back;
+        if ($this->validToken('refuse-booking-', $booking, $request)) {
+            $this->done($this->manager->refuse($booking), 'Demande refusee.');
         }
 
-        if ($booking->getStatus() !== BookingStatus::Pending) {
-            $this->addFlash('error', 'Cette demande a deja ete traitee.');
-
-            return $back;
-        }
-
-        $booking->setStatus(BookingStatus::Cancelled);
-        $booking->setCancelledBy(CancelledBy::Driver);
-        $booking->setCancelledAt(new \DateTimeImmutable());
-
-        $notifier->notify($booking->getPassenger(), NotificationType::BookingRefused,
-            $trip->getDriver()->getFirstName() . ' ne peut pas vous prendre pour ' . $this->routeLabel($trip) . '. D\'autres trajets vous attendent sur Covoite.',
-            'app_ride_passenger', ['id' => $booking->getId()]);
-
-        $em->flush();
-
-        $this->addFlash('success', 'Demande refusee.');
-
-        return $back;
+        return $this->redirectToRoute('app_ride_driver', ['id' => $booking->getTrip()->getId()]);
     }
 
     // ── RETIRER UN PASSAGER (conducteur, avant le depart) ──────────────────
     #[Route('/reservations/{id}/retirer-passager', name: 'app_booking_cancel_driver', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
-    public function cancelByDriver(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
+    public function cancelByDriver(Booking $booking, Request $request): Response
     {
-        $trip = $booking->getTrip();
-
-        $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
-
         $reason = $this->submittedReason($request);
-        if ($reason === false) {
-            return $back;
+        if ($reason !== false) {
+            $this->done(
+                $this->manager->removePassenger($booking, $reason),
+                $booking->getPassenger()->getFirstName() . ' a ete retire du trajet. Ses places sont de nouveau disponibles.',
+            );
         }
 
-        if ($booking->getStatus() !== BookingStatus::Confirmed || $trip->getDepartureAt() <= new \DateTimeImmutable()) {
-            $this->addFlash('error', 'Ce passager ne peut plus etre retire.');
-
-            return $back;
-        }
-
-        $this->releaseSeats($booking);
-
-        $booking->setStatus(BookingStatus::Cancelled);
-        $booking->setCancelledBy(CancelledBy::Driver);
-        $booking->setCancelledAt(new \DateTimeImmutable());
-        $booking->setCancelledReason($reason);
-
-        $notifier->notify($booking->getPassenger(), NotificationType::PassengerRemoved,
-            $trip->getDriver()->getFirstName() . ' vous a retire du trajet ' . $this->routeLabel($trip) . '.'
-            . ($reason ? ' Motif : « ' . $reason . ' »' : ''),
-            'app_ride_passenger', ['id' => $booking->getId()]);
-
-        $em->flush();
-
-        $this->addFlash('success', $booking->getPassenger()->getFirstName() . ' a ete retire du trajet. Ses places sont de nouveau disponibles.');
-
-        return $back;
+        return $this->redirectToRoute('app_ride_driver', ['id' => $booking->getTrip()->getId()]);
     }
 
-    /** "Angouleme → Limoges (ven. 28/11 a 08h00)" */
-    private function routeLabel(Trip $trip): string
+    // ── HELPERS ────────────────────────────────────────────────────────────
+
+    /** Affiche le resultat d'une action de BookingManager (null = reussi). Renvoie true si l'action a reussi. */
+    private function done(?string $error, string $success): bool
     {
-        return $trip->getDepartureCity() . ' → ' . $trip->getArrivalCity() . ' (' . $trip->getDepartureAt()->format('d/m \a H\hi') . ')';
+        $this->addFlash($error === null ? 'success' : 'error', $error ?? $success);
+
+        return $error === null;
+    }
+
+    /** Jeton CSRF des boutons "Accepter" / "Refuser" (un jeton par reservation). */
+    private function validToken(string $prefix, Booking $booking, Request $request): bool
+    {
+        if ($this->isCsrfTokenValid($prefix . $booking->getId(), $request->getPayload()->getString('_token'))) {
+            return true;
+        }
+        $this->addFlash('error', 'Session expiree, reessayez.');
+
+        return false;
     }
 
     /**
@@ -321,20 +168,5 @@ final class BookingController extends AbstractController
         $reason = trim((string) $form->get('reason')->getData());
 
         return $reason !== '' ? $reason : null;
-    }
-
-    /** Rend les places d'une reservation confirmee et rouvre le trajet s'il etait complet. */
-    private function releaseSeats(Booking $booking): void
-    {
-        if ($booking->getStatus() !== BookingStatus::Confirmed) {
-            return;
-        }
-
-        $trip = $booking->getTrip();
-        $trip->setAvailableSeats($trip->getAvailableSeats() + $booking->getSeats());
-
-        if ($trip->getStatus() === TripStatus::Full) {
-            $trip->setStatus(TripStatus::Active);
-        }
     }
 }

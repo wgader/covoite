@@ -3,9 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Enum\TripStatus;
 use App\Form\DeleteAccountFormType;
 use App\Form\ProfileFormType;
+use App\Repository\ReviewRepository;
 use App\Repository\TripRepository;
 use App\Security\Voter\UserVoter;
 use App\Service\AvatarUploader;
@@ -21,7 +21,7 @@ final class ProfileController extends AbstractController
 {
     // ── PROFIL (public) + edition directe si c'est le mien ─────────────────
     #[Route('/profil/{id}', name: 'app_profile_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function show(User $user, Request $request, TripRepository $tripRepo, EntityManagerInterface $em, AvatarUploader $avatars): Response
+    public function show(User $user, Request $request, TripRepository $tripRepo, ReviewRepository $reviews, EntityManagerInterface $em, AvatarUploader $avatars): Response
     {
         if ($user->getDeletedAt() !== null || $user->getSuspendedAt() !== null) {
             throw $this->createNotFoundException('Ce profil n\'existe pas.');
@@ -64,31 +64,7 @@ final class ProfileController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $reviews = $user->getReviewsReceived()->filter(
-            fn ($r) => $r->getDeletedAt() === null && $r->getSuspendedAt() === null
-        );
-
-        $avgRating = null;
-        if (count($reviews) > 0) {
-            $avgRating = round(
-                array_sum(array_map(fn ($r) => $r->getRating(), $reviews->toArray())) / count($reviews),
-                1
-            );
-        }
-
-        // Prochains trajets publies par cette personne
-        $upcomingTrips = $tripRepo->createQueryBuilder('t')
-            ->where('t.driver = :user')
-            ->andWhere('t.status = :status')
-            ->andWhere('t.departureAt > :now')
-            ->andWhere('t.deletedAt IS NULL')
-            ->setParameter('user', $user)
-            ->setParameter('status', TripStatus::Active)
-            ->setParameter('now', new \DateTimeImmutable())
-            ->orderBy('t.departureAt', 'ASC')
-            ->setMaxResults(3)
-            ->getQuery()
-            ->getResult();
+        $rating = $reviews->ratingFor($user);
 
         return $this->render('profile/show.html.twig', [
             'user'          => $user,
@@ -99,10 +75,10 @@ final class ProfileController extends AbstractController
                 'action' => $this->generateUrl('app_account_delete'),
             ]) : null,
             'editing'       => $form !== null && $form->isSubmitted() && !$form->isValid(),
-            'reviews'       => array_slice($reviews->toArray(), 0, 6),
-            'reviewCount'   => count($reviews),
-            'avgRating'     => $avgRating,
-            'upcomingTrips' => $upcomingTrips,
+            'reviews'       => $reviews->findVisibleFor($user, 6),
+            'reviewCount'   => $rating['count'] ?? 0,
+            'avgRating'     => $rating['avg'] ?? null,
+            'upcomingTrips' => $tripRepo->findUpcomingBy($user, 3),
         ], new Response(null, $form !== null && $form->isSubmitted() && !$form->isValid() ? 422 : 200));
     }
 

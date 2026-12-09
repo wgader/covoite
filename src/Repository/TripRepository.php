@@ -47,6 +47,7 @@ class TripRepository extends ServiceEntityRepository
             ->leftJoin('t.vehicle', 'v')
             ->where('t.status = :status')
             ->andWhere('t.deletedAt IS NULL')
+            ->andWhere('t.suspendedAt IS NULL')
             ->andWhere('t.departureAt > :now')
             ->andWhere('t.availableSeats >= :seats')
             ->setParameter('status', TripStatus::Active)
@@ -84,6 +85,62 @@ class TripRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Trajets visibles du public : actifs, a venir, ni supprimes ni suspendus par la moderation.
+     */
+    private function publicTrips(): QueryBuilder
+    {
+        return $this->createQueryBuilder('t')
+            ->where('t.status = :status')
+            ->andWhere('t.departureAt > :now')
+            ->andWhere('t.deletedAt IS NULL')
+            ->andWhere('t.suspendedAt IS NULL')
+            ->setParameter('status', TripStatus::Active)
+            ->setParameter('now', new \DateTimeImmutable());
+    }
+
+    /** @return Trip[] Prochains trajets ou il reste de la place (page d'accueil) */
+    public function findNextAvailable(int $limit): array
+    {
+        return $this->publicTrips()
+            ->andWhere('t.availableSeats > 0')
+            ->orderBy('t.departureAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countUpcoming(): int
+    {
+        return (int) $this->publicTrips()->select('COUNT(t.id)')->getQuery()->getSingleScalarResult();
+    }
+
+    /** @return Trip[] Prochains trajets publies par ce conducteur (page profil) */
+    public function findUpcomingBy(User $driver, int $limit): array
+    {
+        return $this->publicTrips()
+            ->andWhere('t.driver = :driver')
+            ->setParameter('driver', $driver)
+            ->orderBy('t.departureAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return Trip[] Trajets encore ouverts dont le depart est avant $limit (a terminer automatiquement) */
+    public function findOpenDepartedBefore(\DateTimeImmutable $limit, int $max): array
+    {
+        return $this->createQueryBuilder('t')
+            ->where('t.status IN (:open)')
+            ->andWhere('t.deletedAt IS NULL')
+            ->andWhere('t.departureAt < :limit')
+            ->setParameter('open', [TripStatus::Active->value, TripStatus::Full->value])
+            ->setParameter('limit', $limit)
+            ->setMaxResults($max)
+            ->getQuery()
+            ->getResult();
     }
 
     /** Ce membre propose-t-il au moins un trajet a venir (on peut alors le contacter depuis l'annonce) ? */

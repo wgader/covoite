@@ -131,9 +131,8 @@ final class RideController extends AbstractController
     public function driver(Trip $trip, ReviewRepository $reviewRepo, TripMapFactory $mapFactory, #[CurrentUser] User $user): Response
     {
         $now          = new \DateTimeImmutable();
-        $isOpen       = in_array($trip->getStatus(), [TripStatus::Active, TripStatus::Full], true);
-        $isUpcoming   = $isOpen && $trip->getDepartureAt() > $now;
-        $needsClosing = $isOpen && $trip->getDepartureAt() <= $now;
+        $isUpcoming   = $trip->isUpcoming();
+        $needsClosing = $trip->isOpen() && !$isUpcoming;
 
         $confirmed = [];
         $pending   = [];
@@ -201,13 +200,7 @@ final class RideController extends AbstractController
 
         $hasReviewed = $reviewRepo->findOneBy(['booking' => $booking, 'author' => $user]) !== null;
 
-        // Note moyenne du conducteur
-        $reviews = $trip->getDriver()->getReviewsReceived()->filter(
-            fn ($r) => $r->getDeletedAt() === null && $r->getSuspendedAt() === null
-        );
-        $avgRating = count($reviews) > 0
-            ? round(array_sum(array_map(fn ($r) => $r->getRating(), $reviews->toArray())) / count($reviews), 1)
-            : null;
+        $rating = $reviewRepo->ratingFor($trip->getDriver());
 
         return $this->render('ride/passenger.html.twig', [
             'booking'     => $booking,
@@ -215,8 +208,8 @@ final class RideController extends AbstractController
             'bucket'      => $bucket,
             'isUpcoming'  => $bucket === 'a-venir',
             'hasReviewed' => $hasReviewed,
-            'avgRating'   => $avgRating,
-            'reviewCount' => count($reviews),
+            'avgRating'   => $rating['avg'] ?? null,
+            'reviewCount' => $rating['count'] ?? 0,
             'cancelForm'  => $this->createForm(CancelReasonFormType::class, null, [
                 'action' => $this->generateUrl('app_booking_cancel', ['id' => $booking->getId()]),
             ]),

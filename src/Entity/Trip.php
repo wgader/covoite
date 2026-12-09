@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Enum\BookingStatus;
 use App\Enum\TripStatus;
 use App\Enum\LuggageSize;
 
@@ -504,5 +505,38 @@ class Trip
         }
 
         return $this;
+    }
+
+    // ── Regles metier simples, utilisees par les controleurs et les templates ──
+
+    /** Ouvert = actif ou complet (ni annule, ni termine). */
+    public function isOpen(): bool
+    {
+        return in_array($this->status, [TripStatus::Active, TripStatus::Full], true);
+    }
+
+    /** A venir = ouvert ET pas encore parti : on peut encore le modifier, l'annuler, y reserver... */
+    public function isUpcoming(): bool
+    {
+        return $this->isOpen() && $this->departureAt > new \DateTimeImmutable();
+    }
+
+    /** Places deja prises par des passagers confirmes. */
+    public function getConfirmedSeats(): int
+    {
+        $seats = 0;
+        foreach ($this->bookings as $booking) {
+            if ($booking->getStatus() === BookingStatus::Confirmed) {
+                $seats += (int) $booking->getSeats();
+            }
+        }
+
+        return $seats;
+    }
+
+    /** "Angouleme → Limoges (28/11 a 08h00)" : utilise dans les notifications. */
+    public function getRouteLabel(): string
+    {
+        return $this->departureCity . ' → ' . $this->arrivalCity . ' (' . $this->departureAt?->format('d/m \\a H\\hi') . ')';
     }
 }

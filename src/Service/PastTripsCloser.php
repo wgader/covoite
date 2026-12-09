@@ -35,16 +35,7 @@ final class PastTripsCloser
     {
         $limit = (new \DateTimeImmutable())->modify('-' . self::AFTER_HOURS . ' hours');
 
-        /** @var Trip[] $candidates */
-        $candidates = $this->trips->createQueryBuilder('t')
-            ->where('t.status IN (:open)')
-            ->andWhere('t.deletedAt IS NULL')
-            ->andWhere('t.departureAt < :limit')
-            ->setParameter('open', [TripStatus::Active->value, TripStatus::Full->value])
-            ->setParameter('limit', $limit)
-            ->setMaxResults(200)
-            ->getQuery()
-            ->getResult();
+        $candidates = $this->trips->findOpenDepartedBefore($limit, 200);
 
         $count = 0;
         foreach ($candidates as $trip) {
