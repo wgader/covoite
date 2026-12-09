@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Trip;
+use App\Entity\User;
 use App\Enum\BookingStatus;
 use App\Enum\CancelledBy;
 use App\Enum\TripStatus;
@@ -13,12 +14,15 @@ use App\Service\NotificationService;
 use App\Service\PastTripsCloser;
 use App\Service\PlaceSearch;
 use App\Service\TripMapFactory;
+use App\Security\Voter\TripVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class TripController extends AbstractController
 {
@@ -124,15 +128,15 @@ final class TripController extends AbstractController
 
     // ── PUBLIER UN TRAJET ──────────────────────────────────────────────────
     #[Route('/trajets/nouveau', name: 'app_trip_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, TripRepository $tripRepo): Response
+    #[IsGranted('ROLE_USER')]
+    public function new(Request $request, EntityManagerInterface $em, TripRepository $tripRepo, #[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         $trip = new Trip();
+        $trip->setDriver($user);
 
         // Valeurs de depart pour l'assistant : vehicule par defaut + 3 places
         $trip->setAvailableSeats(3);
-        foreach ($this->getUser()->getVehicles() as $vehicle) {
+        foreach ($user->getVehicles() as $vehicle) {
             if ($vehicle->isDefault()) {
                 $trip->setVehicle($vehicle);
                 $trip->setAvailableSeats(min(3, max(1, $vehicle->getSeats() - 1)));
@@ -140,7 +144,7 @@ final class TripController extends AbstractController
             }
         }
 
-        $form = $this->createForm(TripFormType::class, $trip, ['driver' => $this->getUser()]);
+        $form = $this->createForm(TripFormType::class, $trip, ['driver' => $user]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -151,7 +155,6 @@ final class TripController extends AbstractController
                 return $this->render('trip/new.html.twig', ['tripForm' => $form], new Response(null, 422));
             }
 
-            $trip->setDriver($this->getUser());
             $trip->setStatus(TripStatus::Active);
             $this->capSeatsToVehicle($trip);
 
@@ -168,11 +171,9 @@ final class TripController extends AbstractController
 
     // ── MODIFIER (uniquement un trajet a venir) ────────────────────────────
     #[Route('/trajets/{id}/modifier', name: 'app_trip_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(Trip $trip, Request $request, EntityManagerInterface $em, TripRepository $tripRepo): Response
+    #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
+    public function edit(Trip $trip, Request $request, EntityManagerInterface $em, TripRepository $tripRepo, #[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $this->assertDriver($trip);
-
         if (!$this->isUpcoming($trip)) {
             $this->addFlash('error', 'Ce trajet est passe ou annule : il ne peut plus etre modifie.');
 
@@ -187,7 +188,7 @@ final class TripController extends AbstractController
             }
         }
 
-        $form = $this->createForm(TripFormType::class, $trip, ['driver' => $this->getUser()]);
+        $form = $this->createForm(TripFormType::class, $trip, ['driver' => $user]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -224,11 +225,9 @@ final class TripController extends AbstractController
 
     // ── MARQUER COMME TERMINE (apres l'heure de depart) ────────────────────
     #[Route('/trajets/{id}/terminer', name: 'app_trip_complete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
     public function complete(Trip $trip, Request $request, EntityManagerInterface $em, PastTripsCloser $closer): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $this->assertDriver($trip);
-
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
         if (!$this->isCsrfTokenValid('complete-trip-' . $trip->getId(), $request->request->getString('_token'))) {
@@ -307,11 +306,9 @@ final class TripController extends AbstractController
 
     // ── ANNULER LE TRAJET (conducteur) ─────────────────────────────────────
     #[Route('/trajets/{id}/annuler', name: 'app_trip_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
     public function cancel(Trip $trip, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $this->assertDriver($trip);
-
         if (!$this->isCsrfTokenValid('cancel-trip-' . $trip->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', 'Token invalide. Reessayez.');
 
@@ -380,7 +377,7 @@ final class TripController extends AbstractController
         }
 
         // Annonce en double ou trajets qui se chevauchent (meme conducteur, a moins de 2 h d'ecart)
-        $overlap = $tripRepo->findOverlapping($trip->getDriver() ?? $this->getUser(), $at, $trip->getId());
+        $overlap = $tripRepo->findOverlapping($trip->getDriver(), $at, $trip->getId());
         if ($overlap !== []) {
             $other = $overlap[0];
             $same  = mb_strtolower($other->getDepartureCity()) === mb_strtolower($trip->getDepartureCity())
@@ -410,14 +407,6 @@ final class TripController extends AbstractController
         $a = sin(deg2rad($lat2 - $lat1) / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin(deg2rad($lng2 - $lng1) / 2) ** 2;
 
         return 6371 * 2 * atan2(sqrt($a), sqrt(1 - $a));
-    }
-
-    private function assertDriver(Trip $trip): void
-    {
-        $user = $this->getUser();
-        if ($user === null || $trip->getDriver()->getId() !== $user->getId()) {
-            throw $this->createAccessDeniedException('Acces refuse.');
-        }
     }
 
     /** Un trajet "a venir" = ouvert (actif ou complet) ET pas encore parti. */

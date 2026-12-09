@@ -10,17 +10,22 @@ use App\Enum\TripStatus;
 use App\Repository\BookingRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\TripRepository;
+use App\Security\Voter\BookingVoter;
+use App\Security\Voter\TripVoter;
 use App\Service\TripMapFactory;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * "Mes trajets" : tout ce que l'utilisateur fait en tant que conducteur ET passager,
  * range dans 3 onglets (a venir / passes / annules), comme sur BlaBlaCar.
  */
 #[Route('/mes-trajets')]
+#[IsGranted('ROLE_USER')]
 final class RideController extends AbstractController
 {
     private const TABS = ['a-venir', 'passes', 'annules'];
@@ -31,11 +36,8 @@ final class RideController extends AbstractController
         Request $request,
         TripRepository $tripRepo,
         BookingRepository $bookingRepo,
+        #[CurrentUser] User $user,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        /** @var User $user */
-        $user = $this->getUser();
         $now  = new \DateTimeImmutable();
 
         $tab = $request->query->getString('onglet', 'a-venir');
@@ -124,20 +126,9 @@ final class RideController extends AbstractController
 
     // ── DETAIL CONDUCTEUR ("Plan de route") ────────────────────────────────
     #[Route('/conducteur/{id}', name: 'app_ride_driver', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function driver(Trip $trip, ReviewRepository $reviewRepo, TripMapFactory $mapFactory): Response
+    #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
+    public function driver(Trip $trip, ReviewRepository $reviewRepo, TripMapFactory $mapFactory, #[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        /** @var User $user */
-        $user = $this->getUser();
-
-        if ($trip->getDeletedAt() !== null) {
-            throw $this->createNotFoundException();
-        }
-        if ($trip->getDriver()->getId() !== $user->getId()) {
-            throw $this->createAccessDeniedException();
-        }
-
         $now          = new \DateTimeImmutable();
         $isOpen       = in_array($trip->getStatus(), [TripStatus::Active, TripStatus::Full], true);
         $isUpcoming   = $isOpen && $trip->getDepartureAt() > $now;
@@ -189,17 +180,9 @@ final class RideController extends AbstractController
 
     // ── DETAIL PASSAGER ────────────────────────────────────────────────────
     #[Route('/reservation/{id}', name: 'app_ride_passenger', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function passenger(Booking $booking, ReviewRepository $reviewRepo, TripMapFactory $mapFactory): Response
+    #[IsGranted(BookingVoter::PASSENGER, subject: 'booking')]
+    public function passenger(Booking $booking, ReviewRepository $reviewRepo, TripMapFactory $mapFactory, #[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        /** @var User $user */
-        $user = $this->getUser();
-
-        if ($booking->getPassenger()->getId() !== $user->getId()) {
-            throw $this->createAccessDeniedException();
-        }
-
         $trip   = $booking->getTrip();
         $now    = new \DateTimeImmutable();
         $bucket = $this->bucketForBooking($booking, $now);

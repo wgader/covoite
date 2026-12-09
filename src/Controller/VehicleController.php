@@ -2,48 +2,49 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Form\VehicleFormType;
 use App\Repository\TripRepository;
+use App\Security\Voter\VehicleVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/mes-vehicules')]
+#[IsGranted('ROLE_USER')]
 final class VehicleController extends AbstractController
 {
     #[Route('', name: 'app_vehicle_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(#[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         return $this->render('vehicle/index.html.twig', [
-            'vehicles' => $this->getUser()->getVehicles(),
+            'vehicles' => $user->getVehicles(),
         ]);
     }
 
     #[Route('/nouveau', name: 'app_vehicle_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em): Response
+    public function new(Request $request, EntityManagerInterface $em, #[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         $vehicle = new Vehicle();
         $form    = $this->createForm(VehicleFormType::class, $vehicle);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $vehicle->setOwner($this->getUser());
+            $vehicle->setOwner($user);
 
             // Si c'est le seul véhicule, le définir comme default automatiquement
-            if ($this->getUser()->getVehicles()->isEmpty()) {
+            if ($user->getVehicles()->isEmpty()) {
                 $vehicle->setIsDefault(true);
             }
 
             // Si marqué default, désactiver l'ancien default
             if ($vehicle->isDefault()) {
-                foreach ($this->getUser()->getVehicles() as $v) {
+                foreach ($user->getVehicles() as $v) {
                     $v->setIsDefault(false);
                 }
             }
@@ -63,21 +64,16 @@ final class VehicleController extends AbstractController
     }
 
     #[Route('/{id}/modifier', name: 'app_vehicle_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(Vehicle $vehicle, Request $request, EntityManagerInterface $em): Response
+    #[IsGranted(VehicleVoter::MANAGE, subject: 'vehicle')]
+    public function edit(Vehicle $vehicle, Request $request, EntityManagerInterface $em, #[CurrentUser] User $user): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        if ($vehicle->getOwner() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
-        }
-
         $form = $this->createForm(VehicleFormType::class, $vehicle);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             // Si marqué default, désactiver l'ancien default
             if ($vehicle->isDefault()) {
-                foreach ($this->getUser()->getVehicles() as $v) {
+                foreach ($user->getVehicles() as $v) {
                     if ($v->getId() !== $vehicle->getId()) {
                         $v->setIsDefault(false);
                     }
@@ -97,19 +93,14 @@ final class VehicleController extends AbstractController
     }
 
     #[Route('/{id}/supprimer', name: 'app_vehicle_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(VehicleVoter::MANAGE, subject: 'vehicle')]
     public function delete(
         Vehicle $vehicle,
         Request $request,
         EntityManagerInterface $em,
         TripRepository $tripRepo,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        if ($vehicle->getOwner() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        if (!$this->isCsrfTokenValid('delete-vehicle-' . $vehicle->getId(), $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('delete-vehicle-' . $vehicle->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', 'Token invalide.');
             return $this->redirectToRoute('app_vehicle_index');
         }

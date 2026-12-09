@@ -86,6 +86,22 @@ class TripRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    /** Ce membre propose-t-il au moins un trajet a venir (on peut alors le contacter depuis l'annonce) ? */
+    public function hasUpcomingTripsBy(User $driver): bool
+    {
+        return (int) $this->createQueryBuilder('t')
+            ->select('COUNT(t.id)')
+            ->where('t.driver = :driver')
+            ->andWhere('t.deletedAt IS NULL')
+            ->andWhere('t.status IN (:open)')
+            ->andWhere('t.departureAt > :now')
+            ->setParameter('driver', $driver)
+            ->setParameter('open', [TripStatus::Active->value, TripStatus::Full->value])
+            ->setParameter('now', new \DateTimeImmutable())
+            ->getQuery()
+            ->getSingleScalarResult() > 0;
+    }
+
     /**
      * Trajets ouverts du meme conducteur qui partent a moins de $hours heures de $departureAt.
      * Sert a refuser une annonce en double (double clic, ou la meme annonce republiee)

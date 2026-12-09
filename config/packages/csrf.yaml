@@ -1,10 +1,10 @@
-# Enable stateless CSRF protection for forms and logins/logouts
+# Protection CSRF "classique" (avec la session) pour tous les formulaires, la connexion et la deconnexion.
+#
+# Chaque formulaire contient un jeton secret, lie a la session de l'utilisateur et different pour chaque
+# formulaire (son nom sert d'identifiant). Un autre site ne peut pas le connaitre : il ne peut donc pas
+# envoyer un formulaire a la place de l'utilisateur. Les boutons d'action (annuler, accepter, supprimer...)
+# ont chacun leur jeton, lie a l'objet concerne : csrf_token('cancel-trip-12') verifie par isCsrfTokenValid().
 framework:
+    csrf_protection: true
     form:
-        csrf_protection:
-            token_id: submit
-
-    csrf_protection:
-        stateless_token_ids:
-            - submit
-            - authenticate
+        csrf_protection: true

@@ -4,11 +4,13 @@ namespace App\Controller;
 
 use App\Entity\Booking;
 use App\Entity\Trip;
+use App\Entity\User;
 use App\Enum\BookingStatus;
 use App\Enum\CancelledBy;
 use App\Enum\TripStatus;
 use App\Form\BookingFormType;
 use App\Enum\NotificationType;
+use App\Security\Voter\BookingVoter;
 use App\Service\NotificationService;
 use App\Validator\TextRules;
 use Doctrine\DBAL\LockMode;
@@ -17,18 +19,18 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class BookingController extends AbstractController
 {
     // ── CREER UNE RESERVATION ──────────────────────────────────────────────
     #[Route('/trajets/{id}/reserver', name: 'app_booking_create', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function new(Trip $trip, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $user = $this->getUser();
-        $back = $this->redirectToRoute('app_trip_show', ['id' => $trip->getId()]);
+    #[IsGranted('ROLE_USER')]
+    public function new(Trip $trip, Request $request, EntityManagerInterface $em, NotificationService $notifier, #[CurrentUser] User $user): Response
+    {        $back = $this->redirectToRoute('app_trip_show', ['id' => $trip->getId()]);
 
-        if ($trip->getDriver() === $user) {
+        if ($trip->getDriver()?->getId() === $user->getId()) {
             $this->addFlash('error', 'Vous ne pouvez pas reserver votre propre trajet.');
 
             return $back;
@@ -50,7 +52,7 @@ final class BookingController extends AbstractController
 
         // Une seule reservation active par passager et par trajet
         foreach ($trip->getBookings() as $existing) {
-            if ($existing->getPassenger() === $user
+            if ($existing->getPassenger()?->getId() === $user->getId()
                 && in_array($existing->getStatus(), [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
                 $this->addFlash('info', 'Vous avez deja une reservation sur ce trajet.');
 
@@ -110,6 +112,7 @@ final class BookingController extends AbstractController
 
     // ── ANCIENNE PAGE DETAIL -> redirige vers "Mes trajets" ────────────────
     #[Route('/reservations/{id}', name: 'app_booking_show', requirements: ['id' => '\d+'])]
+    #[IsGranted(BookingVoter::PASSENGER, subject: 'booking')]
     public function show(Booking $booking): Response
     {
         return $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
@@ -117,14 +120,9 @@ final class BookingController extends AbstractController
 
     // ── ANNULER MA RESERVATION (passager) ──────────────────────────────────
     #[Route('/reservations/{id}/annuler', name: 'app_booking_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(BookingVoter::PASSENGER, subject: 'booking')]
     public function cancel(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        if ($booking->getPassenger() !== $this->getUser()) {
-            throw $this->createAccessDeniedException('Acces refuse.');
-        }
-
         $back = $this->redirectToRoute('app_ride_passenger', ['id' => $booking->getId()]);
 
         if (!$this->isCsrfTokenValid('cancel-booking-' . $booking->getId(), $request->request->getString('_token'))) {
@@ -168,14 +166,10 @@ final class BookingController extends AbstractController
 
     // ── ACCEPTER UNE DEMANDE (conducteur) ──────────────────────────────────
     #[Route('/reservations/{id}/confirmer', name: 'app_booking_confirm', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
     public function confirm(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
         $trip = $booking->getTrip();
-
-        if ($trip->getDriver() !== $this->getUser()) {
-            throw $this->createAccessDeniedException('Acces refuse.');
-        }
 
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
@@ -229,14 +223,10 @@ final class BookingController extends AbstractController
 
     // ── REFUSER UNE DEMANDE (conducteur) ───────────────────────────────────
     #[Route('/reservations/{id}/refuser', name: 'app_booking_refuse', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
     public function refuse(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
         $trip = $booking->getTrip();
-
-        if ($trip->getDriver() !== $this->getUser()) {
-            throw $this->createAccessDeniedException('Acces refuse.');
-        }
 
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
@@ -269,14 +259,10 @@ final class BookingController extends AbstractController
 
     // ── RETIRER UN PASSAGER (conducteur, avant le depart) ──────────────────
     #[Route('/reservations/{id}/retirer-passager', name: 'app_booking_cancel_driver', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
     public function cancelByDriver(Booking $booking, Request $request, EntityManagerInterface $em, NotificationService $notifier): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
         $trip = $booking->getTrip();
-
-        if ($trip->getDriver() !== $this->getUser()) {
-            throw $this->createAccessDeniedException('Acces refuse.');
-        }
 
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 

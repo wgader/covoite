@@ -5,11 +5,13 @@ namespace App\Controller;
 use App\Entity\Notification;
 use App\Entity\User;
 use App\Repository\NotificationRepository;
+use App\Security\Voter\NotificationVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -18,11 +20,8 @@ final class NotificationController extends AbstractController
 {
     // ── LISTE ──────────────────────────────────────────────────────────────
     #[Route('', name: 'app_notifications', methods: ['GET'])]
-    public function index(NotificationRepository $repo): Response
+    public function index(NotificationRepository $repo, #[CurrentUser] User $me): Response
     {
-        /** @var User $me */
-        $me = $this->getUser();
-
         // On recupere la liste AVANT de tout marquer comme lu, pour pouvoir surligner les nouvelles
         $notifications = $repo->findLatestFor($me);
         $response = $this->render('notification/index.html.twig', ['notifications' => $notifications]);
@@ -33,13 +32,9 @@ final class NotificationController extends AbstractController
 
     // ── OUVRIR UNE NOTIFICATION (la marque comme lue puis va sur la page concernee) ──
     #[Route('/{id}', name: 'app_notification_open', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[IsGranted(NotificationVoter::OPEN, subject: 'notification')]
     public function open(Notification $notification, EntityManagerInterface $em): Response
     {
-        // On ne peut ouvrir QUE ses propres notifications (sinon 403)
-        if ($notification->getUser() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
-        }
-
         if (!$notification->isRead()) {
             $notification->setIsRead(true)->setReadAt(new \DateTimeImmutable());
             $em->flush();

@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -39,9 +40,8 @@ final class AccountController extends AbstractController
         Security $security,
         #[Autowire(service: 'limiter.sensitive')]
         RateLimiterFactoryInterface $limiter,
+        #[CurrentUser] User $user,
     ): Response {
-        /** @var User $user */
-        $user = $this->getUser();
         $back = $this->redirectToRoute('app_profile_show', ['id' => $user->getId()]);
 
         if (!$this->isCsrfTokenValid('delete-account', $request->request->getString('_token'))) {

@@ -9,33 +9,31 @@ use App\Form\ReviewFormType;
 use App\Entity\Booking;
 use App\Enum\NotificationType;
 use App\Repository\ReviewRepository;
+use App\Security\Voter\BookingVoter;
 use App\Service\NotificationService;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class ReviewController extends AbstractController
 {
-    #[Route('/reservations/{id}/avis', name: 'app_review_create', requirements: ['id' => '\d+'])]
+    #[Route('/reservations/{id}/avis', name: 'app_review_create', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted(BookingVoter::REVIEW, subject: 'booking')]
     public function create(
         Booking                $booking,
         Request                $request,
         EntityManagerInterface $em,
         ReviewRepository       $reviewRepo,
         NotificationService    $notifier,
+        #[CurrentUser] User    $user,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $user = $this->getUser();
-        $trip = $booking->getTrip();
-
-        $isPassenger = $booking->getPassenger() === $user;
-        $isDriver    = $trip->getDriver() === $user;
-
-        if (!$isPassenger && !$isDriver) {
-            throw $this->createAccessDeniedException('Acces refuse.');
-        }
+        $trip        = $booking->getTrip();
+        $isPassenger = $this->isGranted(BookingVoter::PASSENGER, $booking);
 
         // Retour vers la page du trajet dans "Mes trajets" (vue passager ou vue conducteur)
         $backUrl = $isPassenger

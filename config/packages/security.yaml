@@ -44,13 +44,18 @@ security:
             # switch_user: true
 
     # Note: Only the *first* matching rule is applied
+    # Premiere barriere par URL. La seconde est dans les controleurs : #[IsGranted] + les Voters
+    # (src/Security/Voter) qui verifient que l'objet demande appartient bien a l'utilisateur.
     access_control:
         - { path: ^/admin,                roles: ROLE_ADMIN }
         - { path: ^/compte,               roles: ROLE_USER }
         - { path: ^/trajets/nouveau,      roles: ROLE_USER }
-        - { path: ^/trajets/\d+/reserver, roles: ROLE_USER }
+        - { path: ^/trajets/\d+/,         roles: ROLE_USER }
         - { path: ^/reservations,         roles: ROLE_USER }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/mes-trajets,          roles: ROLE_USER }
+        - { path: ^/mes-vehicules,        roles: ROLE_USER }
+        - { path: ^/messages,             roles: ROLE_USER }
+        - { path: ^/notifications,        roles: ROLE_USER }
 
 when@test:
     security:

@@ -12,12 +12,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Changer son mot de passe.
  *
- * Securite : l'URL ne contient AUCUN id. On modifie toujours $this->getUser(), l'utilisateur
+ * Securite : l'URL ne contient AUCUN id. On modifie toujours #[CurrentUser], l'utilisateur
  * de la session. Impossible donc de changer le mot de passe de quelqu'un d'autre en
  * bricolant l'URL ou la requete, et l'ancien mot de passe est redemande.
  */
@@ -32,9 +33,8 @@ final class PasswordController extends AbstractController
         // 5 essais par quart d'heure : empeche de deviner l'ancien mot de passe en boucle
         #[Autowire(service: 'limiter.sensitive')]
         RateLimiterFactoryInterface $limiter,
+        #[CurrentUser] User $user,
     ): Response {
-        /** @var User $user */
-        $user = $this->getUser();
         $form = $this->createForm(ChangePasswordFormType::class);
         $form->handleRequest($request);
 

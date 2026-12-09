@@ -9,6 +9,8 @@ use App\Entity\Trip;
 use App\Entity\User;
 use App\Enum\ConversationType;
 use App\Repository\MessageRepository;
+use App\Security\Voter\MessageVoter;
+use App\Security\Voter\UserVoter;
 use App\Service\LivePublisher;
 use App\Validator\TextRules;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,26 +20,29 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/messages')]
+#[IsGranted('ROLE_USER')]
 final class MessageController extends AbstractController
 {
     private const MAX_LENGTH = 2000;
 
     // ── BOITE DE RECEPTION ─────────────────────────────────────────────────
     #[Route('', name: 'app_messages', methods: ['GET'])]
-    public function inbox(MessageRepository $repo): Response
+    public function inbox(MessageRepository $repo, #[CurrentUser] User $me): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         return $this->render('message/inbox.html.twig', [
-            'conversations' => $repo->findConversationsFor($this->getUser()),
+            'conversations' => $repo->findConversationsFor($me),
             'activePartnerId' => null,
         ]);
     }
 
     // ── DISCUSSION AVEC UN UTILISATEUR ─────────────────────────────────────
+    // USER_CONTACT : pas soi-meme, pas un compte supprime/suspendu, et un lien avec ce membre (voir UserVoter)
     #[Route('/avec/{id}', name: 'app_message_thread', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted(UserVoter::CONTACT, subject: 'partner', message: 'Vous ne pouvez pas ecrire a ce membre.')]
     public function thread(
         User $partner,
         Request $request,
@@ -47,22 +52,8 @@ final class MessageController extends AbstractController
         #[Autowire(service: 'limiter.messages')]
         RateLimiterFactoryInterface $messagesLimiter,
         LivePublisher $live,
+        #[CurrentUser] User $me,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        /** @var User $me */
-        $me = $this->getUser();
-
-        if ($partner->getId() === $me->getId()) {
-            return $this->redirectToRoute('app_messages');
-        }
-        // Compte supprime ou suspendu : on ne peut plus lui ecrire
-        if ($partner->getDeletedAt() !== null || $partner->getSuspendedAt() !== null) {
-            $this->addFlash('error', 'Ce membre n\'est plus disponible.');
-
-            return $this->redirectToRoute('app_messages');
-        }
-
         // La conversation n'est creee qu'au PREMIER message envoye (pas en ouvrant la page)
         $conversation = $repo->findConversationBetween($me, $partner);
 
@@ -187,17 +178,9 @@ final class MessageController extends AbstractController
 
     // ── SUPPRIMER UN DE MES MESSAGES (suppression "douce") ─────────────────
     #[Route('/{id}/supprimer', name: 'app_message_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function delete(Message $message, Request $request, EntityManagerInterface $em): Response
+    #[IsGranted(MessageVoter::DELETE, subject: 'message')]
+    public function delete(Message $message, Request $request, EntityManagerInterface $em, #[CurrentUser] User $me): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        /** @var User $me */
-        $me = $this->getUser();
-
-        if ($message->getSender()->getId() !== $me->getId()) {
-            throw $this->createAccessDeniedException();
-        }
-
         // Revenir dans la meme discussion apres suppression
         $partnerId = null;
         foreach ($message->getConversation()->getParticipants() as $cp) {

@@ -6,12 +6,15 @@ use App\Entity\User;
 use App\Enum\TripStatus;
 use App\Form\ProfileFormType;
 use App\Repository\TripRepository;
+use App\Security\Voter\UserVoter;
 use App\Service\AvatarUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class ProfileController extends AbstractController
 {
@@ -23,9 +26,9 @@ final class ProfileController extends AbstractController
             throw $this->createNotFoundException('Ce profil n\'existe pas.');
         }
 
-        $me    = $this->getUser();
-        $isMe  = $me !== null && $me->getId() === $user->getId();
-        $form  = null;
+        // Le profil est public, mais seul son proprietaire peut le modifier (UserVoter)
+        $isMe = $this->isGranted(UserVoter::EDIT, $user);
+        $form = null;
 
         // Le formulaire n'existe QUE si je regarde mon propre profil
         if ($isMe) {
@@ -101,10 +104,9 @@ final class ProfileController extends AbstractController
     // ── RACCOURCI "Mon profil" (et compatibilite avec l'ancien lien) ───────
     #[Route('/compte/profil', name: 'app_profile_me')]
     #[Route('/compte/profil/modifier', name: 'app_profile_edit')]
-    public function me(): Response
+    #[IsGranted('ROLE_USER')]
+    public function me(#[CurrentUser] User $me): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
-        return $this->redirectToRoute('app_profile_show', ['id' => $this->getUser()->getId()]);
+        return $this->redirectToRoute('app_profile_show', ['id' => $me->getId()]);
     }
 }
