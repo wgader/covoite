@@ -1,60 +1,107 @@
-# Symfony Docker
+# Covoite
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
+Application de covoiturage (projet BUT MMI 3e année, Université de Limoges) — Symfony 8.1, PHP 8.5, MySQL 8, le tout dans Docker (FrankenPHP).
 
-Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a [one-page guide](docs/agents.md)
-to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
-against a local or a remote model, with an optional network sandbox.
+Fonctionnalités : recherche de trajets autour d'un lieu (rayon en km), publication d'un trajet en plusieurs étapes avec autocomplétion des adresses, gares et magasins, carte de l'itinéraire, réservations (demande, acceptation, annulation), messagerie en temps réel, notifications (dans l'app et par e-mail), avis avec étoiles, profil avec photo, mot de passe oublié, suppression de compte, back-office d'administration.
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+## Prérequis
 
-## Getting Started
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Compose v2.10 ou plus récent)
+- Les ports **80**, **443**, **8025** (e-mails) et **8080** (phpMyAdmin) libres
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+Rien d'autre à installer : PHP, Composer et MySQL tournent dans les conteneurs.
 
-## Features
+## Lancer le projet
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support
-- [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
+```bash
+git clone https://github.com/wgader/covoite.git
+cd covoite
 
-**Enjoy!**
+docker compose build --pull
+docker compose up -d --wait
+```
 
-## Docs
+Le premier démarrage prend quelques minutes : le conteneur installe les dépendances (`composer install`), attend la base de données puis crée les tables (migrations).
 
-1. [Options available](docs/options.md)
-2. [Using Symfony Docker with an existing project](docs/existing-project.md)
-3. [Support for extra services](docs/extra-services.md)
-4. [Deploying in production](docs/production.md)
-5. [Debugging with Xdebug](docs/xdebug.md)
-6. [TLS Certificates](docs/tls.md)
-7. [Using MySQL instead of PostgreSQL](docs/mysql.md)
-8. [Using Alpine Linux instead of Debian](docs/alpine.md)
-9. [Using a Makefile](docs/makefile.md)
-10. [Updating the template](docs/updating.md)
-11. [Troubleshooting](docs/troubleshooting.md)
-12. [Using AI coding agents](docs/agents.md)
+Ensuite, charger les données de démonstration :
 
-## License
+```bash
+docker compose exec php bin/console doctrine:fixtures:load -n
+```
 
-Symfony Docker is available under the MIT License.
+Puis ouvrir **https://localhost** et accepter le certificat de sécurité local (« Paramètres avancés » puis « Continuer vers localhost »).
 
-## Credits
+## Comptes de démonstration
 
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+Mot de passe pour tous les comptes : **`Covoite2026!`**
+
+| Compte | Rôle |
+|---|---|
+| `admin@covoite.fr` | Administrateur (back-office sur https://localhost/admin) |
+| `pierre@exemple.fr` | Conducteur (trajets Angoulême → Bordeaux, Soyaux → Poitiers…) |
+| `sophie@exemple.fr` | Conductrice, a déjà fait un trajet et reçu un avis |
+| `lucas@exemple.fr` | Conducteur (voiture électrique), a une demande en attente |
+| `emma@exemple.fr` | Passagère, a une réservation acceptée |
+
+Pour tester une réservation de bout en bout, ouvrir deux navigateurs (ou une fenêtre privée) avec deux comptes différents.
+
+## Outils de développement
+
+| Adresse | Rôle |
+|---|---|
+| https://localhost | L'application |
+| http://localhost:8025 | **Mailpit** : tous les e-mails envoyés par l'app (notifications, mot de passe oublié) arrivent ici, aucun ne part vraiment |
+| http://localhost:8080 | phpMyAdmin (utilisateur et mot de passe : ceux du fichier `.env`) |
+
+Commandes utiles :
+
+```bash
+docker compose logs -f php                       # journaux de l'application
+docker compose exec php bin/console              # liste des commandes Symfony
+docker compose exec php bin/console app:close-past-trips   # termine les trajets passés
+docker compose down                              # arrêter
+```
+
+## Configuration (facultatif)
+
+L'application fonctionne sans aucune clé. Deux clés gratuites améliorent le rendu ; elles se mettent dans un fichier `.env.local` (jamais envoyé sur Git) :
+
+```dotenv
+# Fond de carte CARTO "Voyager" (sinon : fond gris clair Esri) — https://carto.com/basemaps/apikey/
+CARTO_BASEMAPS_KEY=
+# Autocomplétion des lieux par Geoapify (sinon : IGN pour les adresses + OpenStreetMap/Photon pour les gares et magasins)
+GEOAPIFY_KEY=
+```
+
+Les valeurs du fichier `.env` (mots de passe de la base, secrets) sont des valeurs de **développement** uniquement.
+
+## Organisation du code
+
+```
+src/
+  Controller/      pages et actions (trajets, réservations, messages, profil, notifications…)
+  Entity/          tables de la base (Doctrine)
+  Form/            formulaires et règles de validation
+  Service/         logique métier (notifications, recherche de lieux, carte, photos, suppression de compte…)
+  Security/        vérification des comptes à la connexion
+  Validator/       règles de validation communes (TextRules)
+templates/         pages Twig (Tailwind CSS)
+assets/            JavaScript (autocomplétion des lieux, calendrier)
+migrations/        évolutions de la base de données
+```
+
+## Sécurité
+
+- Chaque action vérifie que l'utilisateur connecté est bien le propriétaire (trajet, réservation, véhicule, message, notification) : changer un identifiant dans l'URL renvoie « Accès refusé ».
+- Formulaires et actions protégés par jeton CSRF, y compris la déconnexion.
+- Validation de tous les champs côté serveur (longueurs, caractères autorisés, formats).
+- Limites anti-abus : connexion (5 essais / 15 min), inscription, messages, recherche de lieux, mot de passe.
+- Mots de passe : 8 caractères minimum avec majuscule, chiffre et caractère spécial ; ceux qui apparaissent dans des fuites de données connues sont refusés.
+- Lien de réinitialisation du mot de passe signé, valable 1 h et utilisable une seule fois.
+- Photos de profil vérifiées et ré-encodées (données cachées supprimées).
+
+## Auteur
+
+Wahel Gader — BUT MMI, IUT du Limousin.
+
+L'environnement Docker est basé sur le modèle open source Symfony Docker (licence MIT, voir `LICENSE`).
