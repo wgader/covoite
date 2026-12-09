@@ -48,4 +48,15 @@ enum NotificationType: string
             self::Delay            => 'Retard annonce',
         };
     }
+
+    /** @return array<string, self> titre => cas, pour les listes de choix (EasyAdmin ChoiceField) */
+    public static function choices(): array
+    {
+        $choices = [];
+        foreach (self::cases() as $case) {
+            $choices[$case->title()] = $case;
+        }
+
+        return $choices;
+    }
 }

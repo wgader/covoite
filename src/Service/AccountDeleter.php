@@ -34,7 +34,7 @@ final class AccountDeleter
     ) {
     }
 
-    public function delete(User $user): void
+    public function delete(User $user, string $reason = 'Supprime par l\'utilisateur'): void
     {
         $now  = new \DateTimeImmutable();
         $name = $user->getFirstName();
@@ -83,7 +83,7 @@ final class AccountDeleter
             ->setAvatar(null)
             ->setRoles([])
             ->setDeletedAt($now)
-            ->setDeletedReason('Supprime par l\'utilisateur');
+            ->setDeletedReason($reason);
         // Mot de passe remplace par un hash aleatoire que personne ne connait
         $user->setPassword($this->hasher->hashPassword($user, bin2hex(random_bytes(32))));
 

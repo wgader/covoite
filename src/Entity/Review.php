@@ -233,4 +233,8 @@ class Review
         return $this;
     }
 
+    public function __toString(): string
+    {
+        return str_repeat('★', (int) $this->rating) . ' de ' . $this->author?->getFirstName() . ' pour ' . $this->target?->getFirstName();
+    }
 }

@@ -796,4 +796,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /** Affichage dans l'administration (listes deroulantes, colonnes "Conducteur", "Passager"...) */
+    public function __toString(): string
+    {
+        return trim($this->firstName . ' ' . $this->lastName) . ' (' . $this->email . ')';
+    }
 }

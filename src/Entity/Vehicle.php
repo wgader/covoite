@@ -170,4 +170,9 @@ class Vehicle
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return trim($this->brand . ' ' . $this->model) . ($this->color ? ' (' . $this->color . ')' : '');
+    }
 }

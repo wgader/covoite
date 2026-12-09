@@ -259,4 +259,9 @@ class Booking
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return 'Reservation #' . $this->id . ' - ' . $this->passenger?->getFirstName() . ', ' . $this->seats . ' place(s)';
+    }
 }

@@ -188,4 +188,14 @@ class Conversation
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        $names = [];
+        foreach ($this->participants as $participant) {
+            $names[] = $participant->getUser()?->getFirstName();
+        }
+
+        return 'Conversation #' . $this->id . ' (' . implode(', ', array_filter($names)) . ')';
+    }
 }

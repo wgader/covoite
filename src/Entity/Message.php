@@ -125,4 +125,9 @@ class Message
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return mb_strimwidth((string) $this->content, 0, 60, '...');
+    }
 }

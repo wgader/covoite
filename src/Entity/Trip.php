@@ -539,4 +539,10 @@ class Trip
     {
         return $this->departureCity . ' → ' . $this->arrivalCity . ' (' . $this->departureAt?->format('d/m \\a H\\hi') . ')';
     }
+
+    /** Affichage dans l'administration : "Angouleme → Limoges (28/11 a 08h00)" */
+    public function __toString(): string
+    {
+        return '#' . $this->id . ' ' . $this->getRouteLabel();
+    }
 }
