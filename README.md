@@ -79,26 +79,70 @@ Les valeurs du fichier `.env` (mots de passe de la base, secrets) sont des valeu
 
 ```
 src/
-  Controller/      pages et actions (trajets, réservations, messages, profil, notifications…)
-  Entity/          tables de la base (Doctrine)
-  Form/            formulaires et règles de validation
-  Service/         logique métier (notifications, recherche de lieux, carte, photos, suppression de compte…)
-  Security/        vérification des comptes à la connexion
-  Validator/       règles de validation communes (TextRules)
-templates/         pages Twig (Tailwind CSS)
-assets/            JavaScript (autocomplétion des lieux, calendrier)
-migrations/        évolutions de la base de données
+  Controller/        pages et actions : un contrôleur fin = droits + formulaire + réponse
+    Admin/           back-office EasyAdmin (membres, trajets, avis, messages, journal de modération)
+  Entity/            tables de la base (Doctrine)
+  Repository/        toutes les requêtes à la base (aucune requête dans les contrôleurs)
+  Form/              formulaires (FormType) et leurs règles de validation
+  Service/           logique métier : TripManager, BookingManager, TripFinder, Moderation, notifications...
+  Model/             TripSearch : critères de recherche lus dans l'URL et nettoyés
+  Security/Voter/    qui a le droit de faire quoi sur quel objet (TripVoter, BookingVoter...)
+  EventListener/     en-têtes de sécurité, déconnexion d'un compte suspendu, clôture des trajets passés
+  Validator/         règles de validation communes (TextRules)
+templates/           pages Twig (Tailwind CSS)
+assets/              JavaScript (autocomplétion des lieux, calendrier)
+migrations/          évolutions de la base de données
+```
+
+Bonnes pratiques suivies : les données d'un formulaire sont toujours lues par un `FormType`
+(`createForm()` + `handleRequest()` + `isSubmitted() && isValid()`), les liens sont toujours générés
+par `path()` / `url()` / `asset()`, et les contrôles d'accès passent par `#[IsGranted]` et des Voters.
+
+## Qualité du code
+
+Analyse statique avec **PHPStan niveau 5** (extensions Symfony et Doctrine) : 0 erreur.
+
+```bash
+docker compose exec php composer phpstan
+```
+
+Autres vérifications :
+
+```bash
+docker compose exec php bin/console lint:container
+docker compose exec php bin/console lint:twig templates
+docker compose exec php bin/console doctrine:schema:validate
 ```
 
 ## Sécurité
 
-- Chaque action vérifie que l'utilisateur connecté est bien le propriétaire (trajet, réservation, véhicule, message, notification) : changer un identifiant dans l'URL renvoie « Accès refusé ».
-- Formulaires et actions protégés par jeton CSRF, y compris la déconnexion.
-- Validation de tous les champs côté serveur (longueurs, caractères autorisés, formats).
+- **Contrôle du propriétaire** sur chaque action (Voters + `#[IsGranted]`) : trajet, réservation, véhicule,
+  message, notification, profil. Changer un identifiant dans l'URL renvoie « Accès refusé ».
+- **Messagerie** : on ne peut écrire qu'à un membre avec qui on a un lien (conversation existante,
+  trajet en commun, ou conducteur d'un trajet à venir), pas à n'importe qui en changeant l'id.
+- **CSRF** : tous les formulaires et boutons d'action ont un jeton lié à la session, y compris la déconnexion.
+- Validation de tous les champs côté serveur (longueurs, caractères autorisés, formats) ; les erreurs sont
+  affichées sous le champ concerné.
 - Limites anti-abus : connexion (5 essais / 15 min), inscription, messages, recherche de lieux, mot de passe.
-- Mots de passe : 8 caractères minimum avec majuscule, chiffre et caractère spécial ; ceux qui apparaissent dans des fuites de données connues sont refusés.
+- Mots de passe : 8 caractères minimum avec majuscule, chiffre et caractère spécial ; ceux qui apparaissent
+  dans des fuites de données connues sont refusés.
 - Lien de réinitialisation du mot de passe signé, valable 1 h et utilisable une seule fois.
 - Photos de profil vérifiées et ré-encodées (données cachées supprimées).
+- Compte suspendu par un administrateur : connexion refusée et session en cours fermée.
+- En-têtes HTTP de sécurité (anti clickjacking, nosniff, Referrer-Policy) et cookie de session httponly / samesite.
+- Modération : rien n'est effacé brutalement (suspension réversible ou suppression douce), chaque action
+  d'un administrateur est tracée dans le journal de modération.
+
+## Historique Git
+
+Le dépôt a été créé à partir du modèle **Symfony Docker** (github.com/dunglas/symfony-docker). L'historique
+de ce modèle (ses propres commits et contributeurs) a été remplacé par un seul commit de départ,
+« chore: base du projet (modèle Symfony Docker / FrankenPHP) ». Tous les commits suivants sont ceux du
+projet Covoite, avec leur date d'origine : aucun n'a été fusionné ni supprimé.
+
+```bash
+git log --format='%h %ad %s' --date=short
+```
 
 ## Auteur
 
