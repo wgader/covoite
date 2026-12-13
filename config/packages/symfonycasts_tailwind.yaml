@@ -1,0 +1,7 @@
+# Tailwind CSS compile par le binaire officiel (pas de Node.js) au lieu du script cdn.tailwindcss.com.
+#   php bin/console tailwind:build            -> compile assets/styles/app.css (fait au demarrage du conteneur)
+#   php bin/console tailwind:build --watch    -> recompile a chaque modification d'un template
+# AssetMapper sert ensuite automatiquement la version compilee a la place de assets/styles/app.css.
+symfonycasts_tailwind:
+    binary_version: 'v3.4.17'
+    config_file: 'tailwind.config.js'

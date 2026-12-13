@@ -4,4 +4,3 @@
  * stimulus_bootstrap.js demarre Stimulus, qui active les composants Symfony UX (ex : la carte UX Map).
  */
 import './stimulus_bootstrap.js';
-import './styles/app.css';

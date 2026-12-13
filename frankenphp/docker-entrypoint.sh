@@ -63,6 +63,18 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		fi
 	fi
 
+	# Feuille de style Tailwind en developpement (assets/styles/app.css -> var/tailwind/app.built.css).
+	# Le 1er lancement telecharge le binaire Tailwind officiel. En production, elle est compilee
+	# une fois pour toutes dans l'image (voir le Dockerfile).
+	if [ "$1" = 'frankenphp' ] && [ "$APP_ENV" != 'prod' ]; then
+		if ! php bin/console tailwind:build; then
+			echo 'ATTENTION : Tailwind n'"'"'a pas pu compiler la feuille de style (connexion a GitHub ?). Relancez : docker compose restart php'
+		fi
+		# Recompile tout seul quand on modifie un template (journal : var/log/tailwind.log)
+		mkdir -p var/log
+		nohup php bin/console tailwind:build --watch > var/log/tailwind.log 2>&1 &
+	fi
+
 	echo 'PHP app ready!'
 fi
 

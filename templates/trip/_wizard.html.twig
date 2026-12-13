@@ -587,6 +587,7 @@
         const dot = r.parentElement.querySelector('[data-vehicle-dot]');
         dot.innerHTML = r.checked ? '<span class="w-3 h-3 rounded-full bg-brand"></span>' : '';
         dot.classList.toggle('border-brand', r.checked);
+        dot.classList.toggle('border-black/15', !r.checked);
     });
     radios.forEach((r) => r.addEventListener('change', () => { paintVehicles(); setSeats(+seatsInput.value); }));
     const none = $('[data-vehicle-none]');

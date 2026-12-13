@@ -34,6 +34,7 @@
         "symfony/ux-map": "^3.8",
         "symfony/validator": "8.1.*",
         "symfony/yaml": "8.1.*",
+        "symfonycasts/tailwind-bundle": "^1.0",
         "twig/string-extra": "^3.24",
         "twig/twig": "^3.31"
     },

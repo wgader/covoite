@@ -8,14 +8,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Oups — Covoite</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script>
-        tailwind.config = { theme: { extend: {
-            colors: { brand: '#0F2D24', cream: '#F5F5F0', lime: { DEFAULT: '#8DC63F', hover: '#7ab535', soft: '#EEF6E2' } },
-            boxShadow: { card: '0 1px 2px rgba(15,45,36,.04), 0 8px 24px -12px rgba(15,45,36,.12)' },
-            fontFamily: { sans: ['Sora', 'sans-serif'] },
-        } } };
-    </script>
+    {# Meme feuille de style compilee que le reste du site (aucun acces a la base de donnees) #}
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>

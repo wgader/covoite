@@ -202,8 +202,13 @@ window.DatePicker = (() => {
 
         const paint = () => {
             label.textContent = input.value ? format(input.value) : o.placeholder;
+            // Pas de date : texte gris et fin ; une date : texte fonce et gras.
+            // (On retire la classe opposee plutot que d'empiler les deux : avec le CSS compile,
+            // c'est l'ordre du fichier CSS qui decide, pas l'ordre des classes dans le HTML.)
             label.classList.toggle('text-brand/35', !input.value);
+            label.classList.toggle('text-brand', !!input.value);
             label.classList.toggle('font-normal', !input.value);
+            label.classList.toggle('font-semibold', !!input.value);
             quickBox.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(!!input.value && quick[i][1]() === input.value)));
         };
 

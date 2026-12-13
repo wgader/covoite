@@ -8,50 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        brand: { DEFAULT: '#0F2D24', light: '#1a4a3a' },
-                        lime:  { DEFAULT: '#8DC63F', hover: '#7ab535', soft: '#EEF6E2' },
-                        cream: '#F5F5F0',
-                        ink:   '#2C2C2C',
-                    },
-                    boxShadow: {
-                        card: '0 1px 2px rgba(15,45,36,.04), 0 8px 24px -12px rgba(15,45,36,.12)',
-                        pop:  '0 24px 60px -20px rgba(15,45,36,.35)',
-                    },
-                }
-            }
-        }
-    </script>
-    <style>
-        [x-cloak], [hidden] { display: none !important; }
-        body { -webkit-font-smoothing: antialiased; }
-        /* Animations des modales et des toasts */
-        @keyframes modal-in   { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
-        @keyframes fade-in    { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes toast-in   { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-        .anim-modal  { animation: modal-in .18s ease-out; }
-        .anim-fade   { animation: fade-in .18s ease-out; }
-        .anim-toast  { animation: toast-in .2s ease-out; }
-        /* Champs de formulaire communs (utilisables partout via la classe .field) */
-        .field { width: 100%; background: #fff; border: 1px solid rgba(15,45,36,.12); border-radius: .875rem; padding: .75rem 1rem; font-size: .875rem; color: #0F2D24; outline: none; transition: border-color .15s, box-shadow .15s; }
-        .field::placeholder { color: rgba(15,45,36,.35); }
-        .field:focus { border-color: #8DC63F; box-shadow: 0 0 0 4px rgba(141,198,63,.18); }
-        .field-label { display: block; font-size: .75rem; font-weight: 600; color: rgba(15,45,36,.6); margin-bottom: .375rem; }
-        .form-error ul { margin-top: .375rem; font-size: .75rem; color: #dc2626; }
-        /* Cartes Leaflet (Symfony UX Map) : Tailwind force "max-width: 100%" sur les images,
-           ce qui casse les tuiles de la carte. On l'annule a l'interieur des cartes. */
-        .leaflet-container { font-family: 'Sora', sans-serif; }
-        .leaflet-container img { max-width: none !important; max-height: none !important; }
-        .leaflet-popup-content-wrapper { border-radius: 1rem; box-shadow: 0 24px 60px -20px rgba(15,45,36,.35); }
-        .leaflet-popup-content { margin: .75rem 1rem; font-size: .8125rem; color: #0F2D24; }
-        .leaflet-bar a { color: #0F2D24; }
-    </style>
+    {# Feuille de style compilee par Tailwind (assets/styles/app.css, voir tailwind.config.js) #}
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     {% block stylesheets %}{% endblock %}
     {# Autocompletion des lieux (window.Places, voir assets/places.js). Script classique, donc
        disponible tout de suite pour les scripts des pages (barre de recherche, assistant...). #}
