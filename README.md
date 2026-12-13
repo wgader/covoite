@@ -21,7 +21,7 @@ docker compose build --pull
 docker compose up -d --wait
 ```
 
-Le premier démarrage prend quelques minutes : le conteneur installe les dépendances (`composer install`), attend la base de données puis crée les tables (migrations).
+Le premier démarrage prend quelques minutes : le conteneur installe les dépendances (`composer install`), génère ses secrets de développement dans `.env.local`, attend la base de données, crée les tables (migrations) puis compile la feuille de style Tailwind.
 
 Ensuite, charger les données de démonstration :
 
@@ -59,6 +59,7 @@ Commandes utiles :
 docker compose logs -f php                       # journaux de l'application
 docker compose exec php bin/console              # liste des commandes Symfony
 docker compose exec php bin/console app:close-past-trips   # termine les trajets passés
+docker compose exec php bin/console tailwind:build         # recompile le CSS (fait aussi automatiquement)
 docker compose down                              # arrêter
 ```
 
@@ -73,7 +74,7 @@ CARTO_BASEMAPS_KEY=
 GEOAPIFY_KEY=
 ```
 
-Les valeurs du fichier `.env` (mots de passe de la base, secrets) sont des valeurs de **développement** uniquement.
+Aucun secret n'est versionné : `APP_SECRET` et `MERCURE_JWT_SECRET` sont générés au hasard dans `.env.local` au premier démarrage du conteneur (`frankenphp/docker-entrypoint.sh`). Le mot de passe MySQL du fichier `.env` ne sert qu'à la base locale de développement. En production, `APP_SECRET` et `CADDY_MERCURE_JWT_SECRET` doivent être fournis par l'environnement du serveur (voir `compose.prod.yaml`).
 
 ## Organisation du code
 
@@ -88,7 +89,7 @@ src/
   Model/             TripSearch : critères de recherche lus dans l'URL et nettoyés
   Security/Voter/    qui a le droit de faire quoi sur quel objet (TripVoter, BookingVoter...)
   EventListener/     en-têtes de sécurité, déconnexion d'un compte suspendu, clôture des trajets passés
-  Validator/         règles de validation communes (TextRules)
+  Validator/         contraintes de validation des entités (#[City], #[PersonName]...) bâties sur TextRules
 templates/           pages Twig (Tailwind CSS)
 assets/              JavaScript (autocomplétion des lieux, calendrier)
 migrations/          évolutions de la base de données
@@ -100,10 +101,16 @@ par `path()` / `url()` / `asset()`, et les contrôles d'accès passent par `#[Is
 
 ## Qualité du code
 
-Analyse statique avec **PHPStan niveau 5** (extensions Symfony et Doctrine) : 0 erreur.
+- **PHPStan niveau 7** (extensions Symfony et Doctrine) : 0 erreur.
+- **Rector** (PHP 8.5, types, Symfony, Doctrine) : plus aucune modification proposée.
+- Règles de validation sur les **entités** (`#[Assert\...]` et contraintes maison dans `src/Validator`) :
+  elles s'appliquent au site comme à l'administration.
+- CSS compilé par **Tailwind** (`symfonycasts/tailwind-bundle`, configuration dans `tailwind.config.js`),
+  sans script CDN.
 
 ```bash
 docker compose exec php composer phpstan
+docker compose exec php composer rector
 ```
 
 Autres vérifications :
@@ -138,11 +145,16 @@ docker compose exec php bin/console doctrine:schema:validate
 Le dépôt a été créé à partir du modèle **Symfony Docker** (github.com/dunglas/symfony-docker). L'historique
 de ce modèle (ses propres commits et contributeurs) a été remplacé par un seul commit de départ,
 « chore: base du projet (modèle Symfony Docker / FrankenPHP) ». Tous les commits suivants sont ceux du
-projet Covoite, avec leur date d'origine : aucun n'a été fusionné ni supprimé.
+projet Covoite : aucun n'a été fusionné ni supprimé.
+
+Cette réécriture a changé la *date de commit* (25 novembre) des commits plus anciens, mais pas leur
+*date d'auteur*, qui reste la date réelle à laquelle chaque commit a été écrit :
 
 ```bash
-git log --format='%h %ad %s' --date=short
+git log --format='%h  auteur: %ad  commit: %cd  %s' --date=short
 ```
+
+Depuis, l'historique n'est plus réécrit : chaque correction est un nouveau commit.
 
 ## Auteur
 
