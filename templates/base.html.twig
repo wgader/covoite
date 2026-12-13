@@ -254,14 +254,13 @@
 {% endblock %}
 
 {# ══════════════════════════ MODALE DE CONFIRMATION (remplace confirm()) ══════════════════════════
-   Utilisation sur n'importe quel formulaire :
-     <form method="post" action="..."
-           data-confirm="Texte d'explication"
-           data-confirm-title="Annuler ce trajet ?"
-           data-confirm-button="Oui, annuler"
-           data-confirm-tone="danger"                  (optionnel : rouge)
-           data-confirm-reason="Motif (optionnel)">    (optionnel : affiche un champ texte, recopie dans le champ
-                                                       [data-confirm-reason-field] du formulaire, voir CancelReasonFormType)
+   Utilisation : ajouter ces attributs a n'importe quel formulaire POST (qui a deja son jeton CSRF) :
+       data-confirm="Texte d'explication"
+       data-confirm-title="Annuler ce trajet ?"
+       data-confirm-button="Oui, annuler"
+       data-confirm-tone="danger"                 (optionnel : bouton rouge)
+       data-confirm-reason="Motif (optionnel)"    (optionnel : affiche un champ texte, recopie dans le champ
+                                                   [data-confirm-reason-field] du formulaire, voir CancelReasonFormType)
 #}
 <div id="confirm-modal" hidden class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div data-modal-backdrop class="anim-fade absolute inset-0 bg-brand/40 backdrop-blur-sm"></div>
