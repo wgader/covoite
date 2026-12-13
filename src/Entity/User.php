@@ -7,6 +7,9 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Validator\FreeText;
+use App\Validator\PersonName;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -24,6 +27,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank(message: 'Merci de renseigner votre adresse e-mail.')]
+    #[Assert\Email(message: 'Cette adresse e-mail n\'est pas valide.')]
+    #[Assert\Length(max: 180, maxMessage: 'Adresse e-mail trop longue.')]
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
@@ -39,21 +45,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
+    #[PersonName('le prenom')]
     #[ORM\Column(length: 100)]
     private ?string $firstName = null;
 
+    #[PersonName('le nom')]
     #[ORM\Column(length: 100)]
     private ?string $lastName = null;
 
+    #[Assert\Length(max: 20)]
+    #[Assert\Regex(pattern: '/^(\+33|0033|0)\s?[1-9](?:[\s.-]?\d{2}){4}$/', message: 'Numero de telephone francais invalide (ex : 06 12 34 56 78).')]
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $phone = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $avatar = null;
 
+    #[FreeText('la description', max: 500)]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $bio = null;
 
+    #[Assert\NotBlank(message: 'Indiquez votre date de naissance.')]
+    #[Assert\LessThanOrEqual(value: '-18 years', message: 'Vous devez avoir au moins 18 ans.')]
+    #[Assert\GreaterThan(value: '-100 years', message: 'Date de naissance invalide.')]
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateOfBirth = null;
 

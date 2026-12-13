@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\ReviewRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Validator\FreeText;
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\ReviewType;
 
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
@@ -15,9 +17,12 @@ class Review
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank(message: 'Choisissez une note.')]
+    #[Assert\Range(min: 1, max: 5, notInRangeMessage: 'La note va de {{ min }} a {{ max }} etoiles.')]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $rating = null;
 
+    #[FreeText('le commentaire', max: 1000)]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
 

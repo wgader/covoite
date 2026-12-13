@@ -7,6 +7,8 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Validator\FreeText;
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\BookingStatus;
 use App\Enum\CancelledBy;
 
@@ -18,6 +20,7 @@ class Booking
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\Range(min: 1, max: 8, notInRangeMessage: 'Entre {{ min }} et {{ max }} places.')]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $seats = null;
 
@@ -33,6 +36,7 @@ class Booking
     #[ORM\Column(enumType: BookingStatus::class)]
     private BookingStatus $status = BookingStatus::Pending;
 
+    #[FreeText('le message', max: 500)]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $message = null;
 

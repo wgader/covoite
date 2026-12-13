@@ -43,9 +43,6 @@ class RegistrationController extends AbstractController
                 return $this->redirectToRoute('app_register');
             }
 
-            $user->setFirstName($form->get('firstName')->getData());
-            $user->setLastName($form->get('lastName')->getData());
-            $user->setDateOfBirth($form->get('dateOfBirth')->getData());
             $user->setCguAcceptedAt(new \DateTimeImmutable());
 
             /** @var string $plainPassword */

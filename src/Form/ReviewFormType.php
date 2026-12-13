@@ -2,15 +2,17 @@
 
 namespace App\Form;
 
-use App\Validator\TextRules;
+use App\Entity\Review;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\Range;
 
+/**
+ * Laisser un avis : note (etoiles) et commentaire. Les regles de validation sont sur l'entite Review.
+ * L'auteur, la cible et le type sont fixes par le controleur, jamais par le formulaire.
+ */
 class ReviewFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -29,20 +31,17 @@ class ReviewFormType extends AbstractType
                     '4 etoiles - Tres bien' => 4,
                     '5 etoiles - Excellent' => 5,
                 ],
-                'constraints' => [
-                    new NotBlank(message: 'Choisissez une note.'),
-                    new Range(min: 1, max: 5),
-                ],
             ])
             ->add('comment', TextareaType::class, [
                 'label'       => 'Votre commentaire (optionnel)',
                 'required'    => false,
-                'constraints' => TextRules::text('le commentaire', max: 1000),
             ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults([
+            'data_class' => Review::class,
+        ]);
     }
 }

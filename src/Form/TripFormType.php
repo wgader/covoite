@@ -19,14 +19,15 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\Range;
-use App\Validator\TextRules;
+use Symfony\Component\Validator\Constraints\Positive;
 
 /**
  * Formulaire de publication / modification d'un trajet.
  * Il est affiche en plusieurs etapes par templates/trip/_wizard.html.twig,
  * mais cote Symfony c'est un seul formulaire, envoye en une fois a la fin.
+ *
+ * Les regles de validation des champs sont sur l'entite Trip (#[Assert\...], #[City]...) :
+ * elles s'appliquent aussi a l'administration.
  */
 class TripFormType extends AbstractType
 {
@@ -36,54 +37,34 @@ class TripFormType extends AbstractType
 
         $builder
             // ── Depart (rempli automatiquement par l'autocompletion d'adresse)
-            ->add('departureAddress', TextType::class, [
-                'constraints' => TextRules::line('l\'adresse de depart', min: 3),
-            ])
-            ->add('departureCity', TextType::class, [
-                'constraints' => TextRules::city('la ville de depart'),
-            ])
-            ->add('departurePostalCode', TextType::class, [
-                'constraints' => TextRules::postalCode(),
-            ])
-            ->add('departureLat', HiddenType::class, ['required' => false, 'constraints' => TextRules::coordinate(90)])
-            ->add('departureLng', HiddenType::class, ['required' => false, 'constraints' => TextRules::coordinate(180)])
+            ->add('departureAddress', TextType::class)
+            ->add('departureCity', TextType::class)
+            ->add('departurePostalCode', TextType::class)
+            ->add('departureLat', HiddenType::class, ['required' => false])
+            ->add('departureLng', HiddenType::class, ['required' => false])
 
             // ── Arrivee
-            ->add('arrivalAddress', TextType::class, [
-                'constraints' => TextRules::line('l\'adresse d\'arrivee', min: 3),
-            ])
-            ->add('arrivalCity', TextType::class, [
-                'constraints' => TextRules::city('la ville d\'arrivee'),
-            ])
-            ->add('arrivalPostalCode', TextType::class, [
-                'constraints' => TextRules::postalCode(),
-            ])
-            ->add('arrivalLat', HiddenType::class, ['required' => false, 'constraints' => TextRules::coordinate(90)])
-            ->add('arrivalLng', HiddenType::class, ['required' => false, 'constraints' => TextRules::coordinate(180)])
+            ->add('arrivalAddress', TextType::class)
+            ->add('arrivalCity', TextType::class)
+            ->add('arrivalPostalCode', TextType::class)
+            ->add('arrivalLat', HiddenType::class, ['required' => false])
+            ->add('arrivalLng', HiddenType::class, ['required' => false])
 
             // ── Date et heure (un seul champ, rempli par les selecteurs date + heure en JS)
             ->add('departureAt', DateTimeType::class, [
                 'widget'      => 'single_text',
                 'input'       => 'datetime_immutable',
                 'invalid_message' => 'Date ou heure invalide.',
-                'constraints' => [new NotBlank(message: 'Choisissez une date et une heure de depart.')],
             ])
 
             // ── Places et prix
             ->add('availableSeats', IntegerType::class, [
                 'invalid_message' => 'Le nombre de places doit etre un nombre entier.',
-                'constraints' => [
-                    new NotBlank(message: 'Indiquez le nombre de places.'),
-                    new Range(min: 1, max: 8, notInRangeMessage: 'Entre {{ min }} et {{ max }} places.'),
-                ],
+                'constraints' => [new Positive(message: 'Au moins une place.')],
             ])
             ->add('price', NumberType::class, [
                 'scale'       => 2,
                 'invalid_message' => 'Le prix doit etre un nombre (ex : 12,50).',
-                'constraints' => [
-                    new NotBlank(message: 'Indiquez un prix.'),
-                    new Range(min: 0, max: 500, notInRangeMessage: 'Le prix doit etre entre {{ min }} et {{ max }} euros par place.'),
-                ],
             ])
 
             // ── Confort
@@ -105,7 +86,6 @@ class TripFormType extends AbstractType
             ])
             ->add('bio', TextareaType::class, [
                 'required'    => false,
-                'constraints' => TextRules::text('la description', max: 1000),
             ]);
 
         if ($driver !== null) {

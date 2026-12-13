@@ -7,6 +7,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Validator\City;
+use App\Validator\Coordinate;
+use App\Validator\FreeText;
+use App\Validator\PostalCode;
+use App\Validator\SingleLine;
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\BookingStatus;
 use App\Enum\TripStatus;
 use App\Enum\LuggageSize;
@@ -19,42 +25,57 @@ class Trip
     #[ORM\Column]
     private ?int $id = null;
 
+    #[SingleLine('l\'adresse de depart', min: 3)]
     #[ORM\Column(length: 255)]
     private ?string $departureAddress = null;
 
+    #[City('la ville de depart')]
     #[ORM\Column(length: 100)]
     private ?string $departureCity = null;
 
+    #[PostalCode]
     #[ORM\Column(length: 10)]
     private ?string $departurePostalCode = null;
 
+    #[Coordinate(90)]
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
     private ?string $departureLat = null;
 
+    #[Coordinate(180)]
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
     private ?string $departureLng = null;
 
+    #[SingleLine('l\'adresse d\'arrivee', min: 3)]
     #[ORM\Column(length: 255)]
     private ?string $arrivalAddress = null;
 
+    #[City('la ville d\'arrivee')]
     #[ORM\Column(length: 100)]
     private ?string $arrivalCity = null;
 
+    #[PostalCode]
     #[ORM\Column(length: 10)]
     private ?string $arrivalPostalCode = null;
 
+    #[Coordinate(90)]
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
     private ?string $arrivalLat = null;
 
+    #[Coordinate(180)]
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
     private ?string $arrivalLng = null;
 
+    #[Assert\NotBlank(message: 'Choisissez une date et une heure de depart.')]
     #[ORM\Column]
     private ?\DateTimeImmutable $departureAt = null;
 
+    #[Assert\NotBlank(message: 'Indiquez un prix.')]
+    #[Assert\Range(min: 0, max: 500, notInRangeMessage: 'Le prix doit etre entre {{ min }} et {{ max }} euros par place.')]
     #[ORM\Column(type: Types::DECIMAL, precision: 6, scale: 2)]
     private ?string $price = null;
 
+    #[Assert\NotBlank(message: 'Indiquez le nombre de places.')]
+    #[Assert\Range(min: 0, max: 8, notInRangeMessage: 'Entre {{ min }} et {{ max }} places.')]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $availableSeats = null;
 
@@ -70,6 +91,7 @@ class Trip
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $routeHint = null;
 
+    #[FreeText('la description', max: 1000)]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $bio = null;
 

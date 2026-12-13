@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\VehicleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Validator\SingleLine;
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\LuggageSize;
 
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
@@ -15,15 +17,20 @@ class Vehicle
     #[ORM\Column]
     private ?int $id = null;
 
+    #[SingleLine('la marque', max: 100)]
     #[ORM\Column(length: 100)]
     private ?string $brand = null;
 
+    #[SingleLine('le modele', max: 100)]
     #[ORM\Column(length: 100)]
     private ?string $model = null;
 
+    #[SingleLine('la couleur', min: 2, max: 50)]
     #[ORM\Column(length: 50)]
     private ?string $color = null;
 
+    #[Assert\NotBlank(message: 'Indiquez le nombre de places.')]
+    #[Assert\Range(min: 2, max: 9, notInRangeMessage: 'Entre {{ min }} et {{ max }} places, conducteur inclus.')]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $seats = null;
 

@@ -59,13 +59,11 @@ final class ReviewController extends AbstractController
             $target = $booking->getPassenger();
         }
 
-        $form = $this->createForm(ReviewFormType::class);
+        $review = new Review();
+        $form   = $this->createForm(ReviewFormType::class, $review);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $review = new Review();
-            $review->setRating($form->get('rating')->getData());
-            $review->setComment($form->get('comment')->getData());
             $review->setType($type);
             $review->setBooking($booking);
             $review->setAuthor($user);
