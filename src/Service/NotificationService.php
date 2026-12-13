@@ -53,11 +53,11 @@ final class NotificationService
     public function notify(User $to, NotificationType $type, string $message, ?string $route = null, array $params = [], bool $email = true): void
     {
         // Compte supprime ou suspendu : personne a prevenir
-        if ($to->getDeletedAt() !== null || $to->getSuspendedAt() !== null) {
+        if ($to->getDeletedAt() instanceof \DateTimeImmutable || $to->getSuspendedAt() instanceof \DateTimeImmutable) {
             return;
         }
 
-        $notification = (new Notification())
+        $notification = new Notification()
             ->setUser($to)
             ->setType($type)
             ->setContent($message)
@@ -100,7 +100,7 @@ final class NotificationService
             : null;
 
         try {
-            $this->mailer->send((new TemplatedEmail())
+            $this->mailer->send(new TemplatedEmail()
                 ->from(Address::create($this->from))
                 ->to(new Address((string) $user->getEmail(), (string) $user->getFirstName()))
                 ->subject($n->getType()->title() . ' — Covoite')

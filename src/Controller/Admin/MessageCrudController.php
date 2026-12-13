@@ -45,13 +45,13 @@ class MessageCrudController extends AbstractAdminCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $visible = static fn (Message $m): bool => $m->getDeletedAt() === null;
+        $visible = static fn (Message $m): bool => !$m->getDeletedAt() instanceof \DateTimeImmutable;
 
         return $actions
             ->disable(Action::NEW, Action::EDIT, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a) => $a->displayIf($visible))
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a) => $a->displayIf($visible));
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($visible))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($visible));
     }
 
     public function configureFilters(Filters $filters): Filters

@@ -17,14 +17,14 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *    Sans l'extension GD, on garde le fichier tel quel avec l'extension deduite de son vrai type.
  *  - on ne supprime QUE des fichiers de ce dossier (jamais un chemin envoye par l'utilisateur).
  */
-final class AvatarUploader
+final readonly class AvatarUploader
 {
-    public const PUBLIC_DIR = 'uploads/avatars/';
-    private const SIZE = 512;
+    public const string PUBLIC_DIR = 'uploads/avatars/';
+    private const int SIZE = 512;
 
     public function __construct(
         #[Autowire('%kernel.project_dir%/public/uploads/avatars')]
-        private readonly string $directory,
+        private string $directory,
     ) {
     }
 
@@ -51,8 +51,6 @@ final class AvatarUploader
             imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255)); // fond blanc pour les PNG transparents
             imagecopyresampled($out, $source, 0, 0, intdiv($w - $side, 2), intdiv($h - $side, 2), self::SIZE, self::SIZE, $side, $side);
             imagejpeg($out, $this->directory . '/' . $name . '.jpg', 85);
-            imagedestroy($source);
-            imagedestroy($out);
 
             return $name . '.jpg';
         }

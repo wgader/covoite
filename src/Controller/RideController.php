@@ -29,7 +29,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class RideController extends AbstractController
 {
-    private const TABS = ['a-venir', 'passes', 'annules'];
+    private const array TABS = ['a-venir', 'passes', 'annules'];
 
     // ── LISTE ──────────────────────────────────────────────────────────────
     #[Route('', name: 'app_rides', methods: ['GET'])]
@@ -107,7 +107,7 @@ final class RideController extends AbstractController
         }
 
         // Filtrer l'onglet courant + trier
-        $visible = array_values(array_filter($items, fn (array $i) => $i['bucket'] === $tab));
+        $visible = array_values(array_filter($items, fn (array $i): bool => $i['bucket'] === $tab));
         usort($visible, function (array $a, array $b) use ($tab): int {
             $cmp = $a['trip']->getDepartureAt() <=> $b['trip']->getDepartureAt();
             // A venir : le plus proche d'abord. Passes / annules : le plus recent d'abord.
@@ -167,7 +167,7 @@ final class RideController extends AbstractController
 
         // Reservations deja notees par moi (pour ne pas proposer 2 fois "Laisser un avis")
         $reviewedBookingIds = array_map(
-            fn ($r) => $r->getBooking()->getId(),
+            fn (\App\Entity\Review $r): ?int => $r->getBooking()->getId(),
             $reviewRepo->findBy(['author' => $user])
         );
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\User;
@@ -60,16 +62,16 @@ class ProfileFormType extends AbstractType
                         maxSize: '4M',
                         mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
                         minWidth: 100,
-                        minHeight: 100,
                         maxWidth: 8000,
                         maxHeight: 8000,
+                        minHeight: 100,
                         maxSizeMessage: 'Photo trop lourde ({{ size }} {{ suffix }}). Maximum : {{ limit }} {{ suffix }}.',
                         mimeTypesMessage: 'Format accepte : JPEG, PNG ou WebP.',
-                        minWidthMessage: 'Photo trop petite (100 pixels minimum).',
-                        minHeightMessage: 'Photo trop petite (100 pixels minimum).',
-                        maxWidthMessage: 'Photo trop grande (8000 pixels maximum).',
-                        maxHeightMessage: 'Photo trop grande (8000 pixels maximum).',
                         uploadIniSizeErrorMessage: 'Photo trop lourde pour le serveur.',
+                        maxWidthMessage: 'Photo trop grande (8000 pixels maximum).',
+                        minWidthMessage: 'Photo trop petite (100 pixels minimum).',
+                        maxHeightMessage: 'Photo trop grande (8000 pixels maximum).',
+                        minHeightMessage: 'Photo trop petite (100 pixels minimum).',
                     ),
                 ],
             ])
@@ -83,7 +85,7 @@ class ProfileFormType extends AbstractType
                 'label'        => 'Musique en voiture',
                 'required'     => false,
                 'placeholder'  => 'Pas de preference',
-                'choice_label' => fn (MusicGenre $m) => match ($m) {
+                'choice_label' => fn (MusicGenre $m): string => match ($m) {
                     MusicGenre::Rap       => 'Rap',
                     MusicGenre::Rnb       => 'RnB',
                     MusicGenre::Rock      => 'Rock',

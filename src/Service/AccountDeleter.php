@@ -22,15 +22,15 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  *
  * Avant ca, on annule proprement tout ce qui est a venir et on previent les personnes concernees.
  */
-final class AccountDeleter
+final readonly class AccountDeleter
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly TripRepository $trips,
-        private readonly BookingRepository $bookings,
-        private readonly NotificationService $notifier,
-        private readonly AvatarUploader $avatars,
-        private readonly UserPasswordHasherInterface $hasher,
+        private EntityManagerInterface $em,
+        private TripRepository $trips,
+        private BookingRepository $bookings,
+        private NotificationService $notifier,
+        private AvatarUploader $avatars,
+        private UserPasswordHasherInterface $hasher,
     ) {
     }
 

@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class NotificationVoter extends Voter
 {
-    public const OPEN = 'NOTIFICATION_OPEN';
+    public const string OPEN = 'NOTIFICATION_OPEN';
 
     protected function supports(string $attribute, mixed $subject): bool
     {

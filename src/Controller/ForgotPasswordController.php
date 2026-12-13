@@ -37,11 +37,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 final class ForgotPasswordController extends AbstractController
 {
-    private const MINUTES = 60;
-    private const SESSION = 'reset_password';
+    private const int MINUTES = 60;
+    private const string SESSION = 'reset_password';
 
     public function __construct(
-        #[Autowire('%kernel.secret%')]
+        #[Autowire(param: 'kernel.secret')]
         private readonly string $secret,
     ) {
     }
@@ -59,7 +59,7 @@ final class ForgotPasswordController extends AbstractController
         #[Autowire(env: 'MAILER_FROM')]
         string $from,
     ): Response {
-        if ($this->getUser()) {
+        if ($this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface) {
             return $this->redirectToRoute('app_password');
         }
 
@@ -85,7 +85,7 @@ final class ForgotPasswordController extends AbstractController
                 $link = $signer->sign($url, new \DateTimeImmutable('+' . self::MINUTES . ' minutes'));
 
                 try {
-                    $mailer->send((new TemplatedEmail())
+                    $mailer->send(new TemplatedEmail()
                         ->from(Address::create($from))
                         ->to(new Address((string) $user->getEmail(), (string) $user->getFirstName()))
                         ->subject('Changer votre mot de passe — Covoite')
@@ -116,7 +116,7 @@ final class ForgotPasswordController extends AbstractController
         UserRepository $users,
         #[MapQueryParameter] int $id = 0,
         #[MapQueryParameter] string $h = '',
-    ): Response {
+    ): \Symfony\Component\HttpFoundation\RedirectResponse {
         $user = $users->find($id);
 
         // checkRequest() verifie la signature (toute l'URL) ET la date d'expiration

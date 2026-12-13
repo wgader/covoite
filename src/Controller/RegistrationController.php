@@ -27,7 +27,7 @@ class RegistrationController extends AbstractController
         RateLimiterFactoryInterface $registrationLimiter,
     ): Response {
         // Deja connecte : rien a faire ici
-        if ($this->getUser()) {
+        if ($this->getUser() instanceof \Symfony\Component\Security\Core\User\UserInterface) {
             return $this->redirectToRoute('app_home');
         }
 

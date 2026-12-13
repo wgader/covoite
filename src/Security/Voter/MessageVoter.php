@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class MessageVoter extends Voter
 {
-    public const DELETE = 'MESSAGE_DELETE';
+    public const string DELETE = 'MESSAGE_DELETE';
 
     protected function supports(string $attribute, mixed $subject): bool
     {

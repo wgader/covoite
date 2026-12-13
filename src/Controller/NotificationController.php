@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Entity\Notification;
@@ -34,7 +36,7 @@ final class NotificationController extends AbstractController
     // ── OUVRIR UNE NOTIFICATION (la marque comme lue puis va sur la page concernee) ──
     #[Route('/{id}', name: 'app_notification_open', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted(NotificationVoter::OPEN, subject: 'notification')]
-    public function open(Notification $notification, EntityManagerInterface $em): Response
+    public function open(Notification $notification, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         if (!$notification->isRead()) {
             $notification->setIsRead(true)->setReadAt(new \DateTimeImmutable());

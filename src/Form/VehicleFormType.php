@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\Vehicle;
@@ -43,7 +45,7 @@ class VehicleFormType extends AbstractType
                 'class'        => LuggageSize::class,
                 'label'        => 'Taille du coffre',
                 'expanded'     => true,
-                'choice_label' => fn (LuggageSize $s) => match ($s) {
+                'choice_label' => fn (LuggageSize $s): string => match ($s) {
                     LuggageSize::None   => 'Aucun',
                     LuggageSize::Small  => 'Petit',
                     LuggageSize::Medium => 'Moyen',

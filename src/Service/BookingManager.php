@@ -17,14 +17,14 @@ use Doctrine\ORM\EntityManagerInterface;
  * Chaque methode renvoie null si tout s'est bien passe, sinon le message d'erreur a afficher.
  * Les droits (qui peut faire quoi) sont verifies AVANT, dans les controleurs (BookingVoter).
  */
-final class BookingManager
+final readonly class BookingManager
 {
     /** Commission de la plateforme */
-    private const FEE_RATE = 0.10;
+    private const float FEE_RATE = 0.10;
 
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly NotificationService $notifier,
+        private EntityManagerInterface $em,
+        private NotificationService $notifier,
     ) {
     }
 
@@ -34,7 +34,7 @@ final class BookingManager
         if ($trip->getDriver()?->getId() === $passenger->getId()) {
             return 'Vous ne pouvez pas reserver votre propre trajet.';
         }
-        if ($trip->getStatus() !== TripStatus::Active || $trip->getDeletedAt() !== null || !$trip->isUpcoming()) {
+        if ($trip->getStatus() !== TripStatus::Active || $trip->getDeletedAt() instanceof \DateTimeImmutable || !$trip->isUpcoming()) {
             return 'Ce trajet n\'est plus disponible a la reservation.';
         }
         if ($trip->getAvailableSeats() < 1) {
@@ -74,7 +74,7 @@ final class BookingManager
         $amount = round((float) $trip->getPrice() * $seats, 2);
         $fee    = round($amount * self::FEE_RATE, 2);
 
-        $booking = (new Booking())
+        $booking = new Booking()
             ->setTrip($trip)
             ->setPassenger($passenger)
             ->setSeats($seats)

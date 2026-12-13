@@ -35,7 +35,7 @@ final class TripController extends AbstractController
     public function show(Trip $trip, ReviewRepository $reviews, BookingManager $bookings, TripMapFactory $mapFactory): Response
     {
         // Trajet supprime ou suspendu par la moderation : invisible
-        if ($trip->getDeletedAt() !== null || $trip->getSuspendedAt() !== null) {
+        if ($trip->getDeletedAt() instanceof \DateTimeImmutable || $trip->getSuspendedAt() instanceof \DateTimeImmutable) {
             throw $this->createNotFoundException('Ce trajet n\'existe pas.');
         }
 
@@ -121,7 +121,7 @@ final class TripController extends AbstractController
     // ── MARQUER COMME TERMINE (apres l'heure de depart) ────────────────────
     #[Route('/trajets/{id}/terminer', name: 'app_trip_complete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
-    public function complete(Trip $trip, Request $request, EntityManagerInterface $em, PastTripsCloser $closer): Response
+    public function complete(Trip $trip, Request $request, EntityManagerInterface $em, PastTripsCloser $closer): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $back = $this->redirectToRoute('app_ride_driver', ['id' => $trip->getId()]);
 
@@ -145,7 +145,7 @@ final class TripController extends AbstractController
     // ── ANNULER LE TRAJET (conducteur) ─────────────────────────────────────
     #[Route('/trajets/{id}/annuler', name: 'app_trip_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(TripVoter::MANAGE, subject: 'trip')]
-    public function cancel(Trip $trip, Request $request): Response
+    public function cancel(Trip $trip, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         if (!$this->isCsrfTokenValid('cancel-trip-' . $trip->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Session expiree, reessayez.');

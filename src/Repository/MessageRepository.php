@@ -10,6 +10,9 @@ use App\Enum\ConversationType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository<\App\Entity\Message>
+ */
 class MessageRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -80,7 +83,7 @@ class MessageRepository extends ServiceEntityRepository
                 ->where('m.conversation = :conv')
                 ->andWhere('m.deletedAt IS NULL')
                 ->setParameter('conv', $conv)
-                ->orderBy('m.sentAt', 'DESC')
+                ->orderBy('m.sentAt', \SortDirection::Descending)
                 ->setMaxResults(1)
                 ->getQuery()
                 ->getOneOrNullResult();
@@ -158,7 +161,7 @@ class MessageRepository extends ServiceEntityRepository
             ->where('m.conversation = :conv')
             ->andWhere('m.deletedAt IS NULL')
             ->setParameter('conv', $conv)
-            ->orderBy('m.sentAt', 'ASC')
+            ->orderBy('m.sentAt', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
     }

@@ -20,9 +20,9 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class BookingVoter extends Voter
 {
-    public const PASSENGER = 'BOOKING_PASSENGER';
-    public const DRIVER    = 'BOOKING_DRIVER';
-    public const REVIEW    = 'BOOKING_REVIEW';
+    public const string PASSENGER = 'BOOKING_PASSENGER';
+    public const string DRIVER    = 'BOOKING_DRIVER';
+    public const string REVIEW    = 'BOOKING_REVIEW';
 
     protected function supports(string $attribute, mixed $subject): bool
     {

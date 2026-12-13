@@ -23,7 +23,7 @@ final class ProfileController extends AbstractController
     #[Route('/profil/{id}', name: 'app_profile_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(User $user, Request $request, TripRepository $tripRepo, ReviewRepository $reviews, EntityManagerInterface $em, AvatarUploader $avatars): Response
     {
-        if ($user->getDeletedAt() !== null || $user->getSuspendedAt() !== null) {
+        if ($user->getDeletedAt() instanceof \DateTimeImmutable || $user->getSuspendedAt() instanceof \DateTimeImmutable) {
             throw $this->createNotFoundException('Ce profil n\'existe pas.');
         }
 
@@ -74,18 +74,18 @@ final class ProfileController extends AbstractController
             'deleteForm'    => $isMe ? $this->createForm(DeleteAccountFormType::class, null, [
                 'action' => $this->generateUrl('app_account_delete'),
             ]) : null,
-            'editing'       => $form !== null && $form->isSubmitted() && !$form->isValid(),
+            'editing'       => $form instanceof \Symfony\Component\Form\FormInterface && $form->isSubmitted() && !$form->isValid(),
             'reviews'       => $reviews->findVisibleFor($user, 6),
             'reviewCount'   => $rating['count'] ?? 0,
             'avgRating'     => $rating['avg'] ?? null,
             'upcomingTrips' => $tripRepo->findUpcomingBy($user, 3),
-        ], new Response(null, $form !== null && $form->isSubmitted() && !$form->isValid() ? 422 : 200));
+        ], new Response(null, $form instanceof \Symfony\Component\Form\FormInterface && $form->isSubmitted() && !$form->isValid() ? 422 : 200));
     }
 
     // ── RACCOURCI "Mon profil" ─────────────────────────────────────────────
     #[Route('/compte/profil', name: 'app_profile_me', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function me(#[CurrentUser] User $me): Response
+    public function me(#[CurrentUser] User $me): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         return $this->redirectToRoute('app_profile_show', ['id' => $me->getId()]);
     }

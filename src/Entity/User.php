@@ -20,7 +20,7 @@ use App\Enum\MusicGenre;
 // Verifie AVANT l'enregistrement qu'aucun compte n'utilise deja cet e-mail
 // (sinon MySQL refuserait l'insertion et l'utilisateur verrait une erreur 500)
 #[UniqueEntity(fields: ['email'], message: 'Un compte existe deja avec cette adresse e-mail. Connectez-vous ou utilisez une autre adresse.')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -75,7 +75,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeImmutable $verifiedAt = null;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    private ?\DateTimeImmutable $createdAt;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
@@ -147,7 +147,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $petsAllowed = false;
 
-    #[ORM\Column(enumType: MusicGenre::class, nullable: true)]
+    #[ORM\Column(nullable: true, enumType: MusicGenre::class)]
     private ?MusicGenre $musicGenre = null;
 
     #[ORM\Column(type: Types::SMALLINT)]

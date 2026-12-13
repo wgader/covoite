@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\LuggageSize;
 
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
-class Vehicle
+class Vehicle implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -30,7 +30,7 @@ class Vehicle
     private ?string $color = null;
 
     #[Assert\NotBlank(message: 'Indiquez le nombre de places.')]
-    #[Assert\Range(min: 2, max: 9, notInRangeMessage: 'Entre {{ min }} et {{ max }} places, conducteur inclus.')]
+    #[Assert\Range(notInRangeMessage: 'Entre {{ min }} et {{ max }} places, conducteur inclus.', min: 2, max: 9)]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $seats = null;
 

@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\ReviewType;
 
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
-class Review
+class Review implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -18,7 +18,7 @@ class Review
     private ?int $id = null;
 
     #[Assert\NotBlank(message: 'Choisissez une note.')]
-    #[Assert\Range(min: 1, max: 5, notInRangeMessage: 'La note va de {{ min }} a {{ max }} etoiles.')]
+    #[Assert\Range(notInRangeMessage: 'La note va de {{ min }} a {{ max }} etoiles.', min: 1, max: 5)]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $rating = null;
 

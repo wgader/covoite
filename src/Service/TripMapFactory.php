@@ -19,22 +19,22 @@ use Symfony\UX\Map\Point;
  *
  * Renvoie null si le trajet n'a pas de coordonnees GPS (anciens trajets saisis a la main).
  */
-final class TripMapFactory
+final readonly class TripMapFactory
 {
     // CARTO "Voyager" : le plus joli, mais une cle (gratuite) est obligatoire depuis septembre 2026.
     // Cle a demander sur https://carto.com/basemaps/apikey/ puis a mettre dans .env.local
-    private const CARTO_URL         = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=%s';
-    private const CARTO_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    private const string CARTO_URL         = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=%s';
+    private const string CARTO_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
     // Sans cle : fond Esri gris clair, rapide et gratuit (les noms de lieux sont une 2e couche ajoutee en JS)
-    private const ESRI_URL          = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-    private const ESRI_LABELS_URL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
-    private const ESRI_ATTRIBUTION  = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap';
+    private const string ESRI_URL          = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+    private const string ESRI_LABELS_URL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+    private const string ESRI_ATTRIBUTION  = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap';
 
     public function __construct(
         // Variable d'environnement CARTO_BASEMAPS_KEY (vide = on utilise Esri)
         #[Autowire(env: 'CARTO_BASEMAPS_KEY')]
-        private readonly string $cartoKey = '',
+        private string $cartoKey = '',
     ) {
     }
 
@@ -43,11 +43,11 @@ final class TripMapFactory
         $from = $this->point($trip->getDepartureLat(), $trip->getDepartureLng());
         $to   = $this->point($trip->getArrivalLat(), $trip->getArrivalLng());
 
-        if ($from === null || $to === null) {
+        if (!$from instanceof \Symfony\UX\Map\Point || !$to instanceof \Symfony\UX\Map\Point) {
             return null;
         }
 
-        $map = (new Map())
+        $map = new Map()
             // centre + zoom obligatoires, mais fitBoundsToMarkers() recadre sur les 2 reperes
             ->center(new Point(($from->getLatitude() + $to->getLatitude()) / 2, ($from->getLongitude() + $to->getLongitude()) / 2))
             ->zoom(8)

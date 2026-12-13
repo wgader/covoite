@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Command;
 
 use App\Service\PastTripsCloser;
@@ -23,7 +25,7 @@ class ClosePastTripsCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $count = $this->closer->closeAll();
-        (new SymfonyStyle($input, $output))->success($count . ' trajet(s) termine(s).');
+        new SymfonyStyle($input, $output)->success($count . ' trajet(s) termine(s).');
 
         return Command::SUCCESS;
     }

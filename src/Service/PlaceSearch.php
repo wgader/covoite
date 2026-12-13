@@ -23,34 +23,34 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  *   ['id', 'kind', 'label', 'detail', 'city', 'postcode', 'lat', 'lng', 'distance']
  * Ils sont gardes en cache 1 jour : retaper "Limo" ne refait aucune requete.
  */
-final class PlaceSearch
+final readonly class PlaceSearch
 {
-    public const MODE_ALL  = 'tout';  // adresses, lieux connus, villes
-    public const MODE_CITY = 'ville'; // villes et codes postaux uniquement
+    public const string MODE_ALL  = 'tout';  // adresses, lieux connus, villes
+    public const string MODE_CITY = 'ville'; // villes et codes postaux uniquement
 
-    public const MIN_LENGTH = 3;   // l'IGN refuse les recherches de moins de 3 caracteres
-    public const MAX_LENGTH = 100;
+    public const int MIN_LENGTH = 3;   // l'IGN refuse les recherches de moins de 3 caracteres
+    public const int MAX_LENGTH = 100;
 
-    private const IGN_SEARCH       = 'https://data.geopf.fr/geocodage/search';
-    private const IGN_REVERSE      = 'https://data.geopf.fr/geocodage/reverse';
-    private const PHOTON_SEARCH    = 'https://photon.komoot.io/api/';
-    private const GEOAPIFY_SEARCH  = 'https://api.geoapify.com/v1/geocode/autocomplete';
-    private const GEOAPIFY_IP      = 'https://api.geoapify.com/v1/ipinfo';
+    private const string IGN_SEARCH       = 'https://data.geopf.fr/geocodage/search';
+    private const string IGN_REVERSE      = 'https://data.geopf.fr/geocodage/reverse';
+    private const string PHOTON_SEARCH    = 'https://photon.komoot.io/api/';
+    private const string GEOAPIFY_SEARCH  = 'https://api.geoapify.com/v1/geocode/autocomplete';
+    private const string GEOAPIFY_IP      = 'https://api.geoapify.com/v1/ipinfo';
 
     // Zone de recherche des lieux connus : France metropolitaine + Belgique, Suisse, Luxembourg
-    private const BBOX = '-5.8,41.0,10.6,51.6';
+    private const string BBOX = '-5.8,41.0,10.6,51.6';
 
     // Types OpenStreetMap gardes pour Photon (on laisse les rues et adresses a l'IGN)
-    private const PHOTON_TAGS = ['shop', 'amenity', 'railway:station', 'railway:halt', 'public_transport', 'aeroway', 'tourism', 'leisure', 'office'];
+    private const array PHOTON_TAGS = ['shop', 'amenity', 'railway:station', 'railway:halt', 'public_transport', 'aeroway', 'tourism', 'leisure', 'office'];
 
-    private const MAX_RESULTS = 8;
+    private const int MAX_RESULTS = 8;
 
     public function __construct(
-        private readonly HttpClientInterface $http,
-        private readonly CacheInterface $cache,
-        private readonly LoggerInterface $logger,
+        private HttpClientInterface $http,
+        private CacheInterface $cache,
+        private LoggerInterface $logger,
         #[Autowire(env: 'GEOAPIFY_KEY')]
-        private readonly string $geoapifyKey = '',
+        private string $geoapifyKey = '',
     ) {
     }
 
@@ -100,7 +100,7 @@ final class PlaceSearch
 
             // 2) ...puis on lit les reponses
             $ignData = $this->read($ign);
-            $poiData = $poi !== null ? $this->read($poi) : [];
+            $poiData = $poi instanceof \Symfony\Contracts\HttpClient\ResponseInterface ? $this->read($poi) : [];
 
             if ($ignData === null || $poiData === null) {
                 $item->expiresAfter(600); // une source ne repond pas : on reessaiera dans 10 min
@@ -329,7 +329,7 @@ final class PlaceSearch
         // Mots de 2 lettres ou plus : "gare d'an" -> ["gare", "an"]
         $words = array_values(array_filter(
             preg_split('/[^\p{L}\p{N}]+/u', $this->fold($query)) ?: [],
-            fn (string $w) => mb_strlen($w) >= 2,
+            fn (string $w): bool => mb_strlen($w) >= 2,
         ));
         $q = $this->fold($query);
         $kindOrder = ['city' => 0, 'station' => 1, 'airport' => 1];
@@ -367,9 +367,9 @@ final class PlaceSearch
             $out[] = $p;
         }
 
-        usort($out, fn (array $a, array $b) => $a['_sort'] <=> $b['_sort']);
+        usort($out, fn (array $a, array $b): int => $a['_sort'] <=> $b['_sort']);
 
-        return array_map(function (array $p) {
+        return array_map(function (array $p): array {
             unset($p['_sort']);
 
             return $p;
@@ -380,7 +380,7 @@ final class PlaceSearch
 
     private function place(string $id, string $kind, string $label, string $detail, string $city, string $postcode, float $lat, float $lng): array
     {
-        return compact('id', 'kind', 'label', 'detail', 'city', 'postcode', 'lat', 'lng') + ['distance' => null];
+        return ['id' => $id, 'kind' => $kind, 'label' => $label, 'detail' => $detail, 'city' => $city, 'postcode' => $postcode, 'lat' => $lat, 'lng' => $lng] + ['distance' => null];
     }
 
     /** Distance a vol d'oiseau en metres (formule de Haversine). */
@@ -403,7 +403,7 @@ final class PlaceSearch
 
     private function join(array $parts, string $glue = ' · '): string
     {
-        return implode($glue, array_filter(array_map(fn ($p) => trim((string) $p), $parts)));
+        return implode($glue, array_filter(array_map(fn ($p): string => trim((string) $p), $parts)));
     }
 
     /** Prepare la requete HTTP (elle part en arriere-plan, sans attendre). */
@@ -427,7 +427,7 @@ final class PlaceSearch
     /** Lit la reponse JSON. null = l'API n'a pas repondu correctement (timeout, quota, erreur...). */
     private function read(?ResponseInterface $response): ?array
     {
-        if ($response === null) {
+        if (!$response instanceof \Symfony\Contracts\HttpClient\ResponseInterface) {
             return null;
         }
         try {

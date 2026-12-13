@@ -13,9 +13,9 @@ use App\Repository\TripRepository;
  * 2. ici on calcule la vraie distance et on ne garde que le CERCLE (le rayon choisi) ;
  * 3. tri "Le plus proche" : depart + arrivee les plus proches de ce que je cherche, puis le plus tot.
  */
-final class TripFinder
+final readonly class TripFinder
 {
-    public function __construct(private readonly TripRepository $trips)
+    public function __construct(private TripRepository $trips)
     {
     }
 

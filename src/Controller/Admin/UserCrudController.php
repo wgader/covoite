@@ -58,14 +58,14 @@ class UserCrudController extends AbstractAdminCrudController
     public function configureActions(Actions $actions): Actions
     {
         $isMe   = fn (User $u): bool => $u->getId() === $this->admin()->getId();
-        $active = static fn (User $u): bool => $u->getDeletedAt() === null;
+        $active = static fn (User $u): bool => !$u->getDeletedAt() instanceof \DateTimeImmutable;
 
         $suspend = $this->moderationAction('suspend', 'Suspendre', 'fa fa-ban',
             'Le membre ne pourra plus se connecter (sa session en cours est fermee). C\'est reversible.',
-            fn (User $u): bool => $active($u) && $u->getSuspendedAt() === null && !$isMe($u))->asWarningAction();
+            fn (User $u): bool => $active($u) && !$u->getSuspendedAt() instanceof \DateTimeImmutable && !$isMe($u))->asWarningAction();
         $unsuspend = $this->moderationAction('unsuspend', 'Reactiver', 'fa fa-unlock',
             'Le membre pourra de nouveau se connecter.',
-            static fn (User $u): bool => $active($u) && $u->getSuspendedAt() !== null)->asSuccessAction();
+            static fn (User $u): bool => $active($u) && $u->getSuspendedAt() instanceof \DateTimeImmutable)->asSuccessAction();
 
         return $actions
             ->disable(Action::NEW, Action::BATCH_DELETE)
@@ -73,10 +73,10 @@ class UserCrudController extends AbstractAdminCrudController
             ->add(Crud::PAGE_INDEX, $suspend)->add(Crud::PAGE_DETAIL, $suspend)
             ->add(Crud::PAGE_INDEX, $unsuspend)->add(Crud::PAGE_DETAIL, $unsuspend)
             // Supprimer = anonymiser (comme "Supprimer mon compte"), jamais son propre compte
-            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $a) => $a->displayIf(fn (User $u): bool => $active($u) && !$isMe($u)))
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, fn (Action $a) => $a->displayIf(fn (User $u): bool => $active($u) && !$isMe($u)))
-            ->update(Crud::PAGE_INDEX, Action::EDIT, fn (Action $a) => $a->displayIf($active))
-            ->update(Crud::PAGE_DETAIL, Action::EDIT, fn (Action $a) => $a->displayIf($active));
+            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf(fn (User $u): bool => $active($u) && !$isMe($u)))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf(fn (User $u): bool => $active($u) && !$isMe($u)))
+            ->update(Crud::PAGE_INDEX, Action::EDIT, fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($active))
+            ->update(Crud::PAGE_DETAIL, Action::EDIT, fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($active));
     }
 
     public function configureFilters(Filters $filters): Filters

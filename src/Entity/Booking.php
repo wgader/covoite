@@ -13,14 +13,14 @@ use App\Enum\BookingStatus;
 use App\Enum\CancelledBy;
 
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
-class Booking
+class Booking implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[Assert\Range(min: 1, max: 8, notInRangeMessage: 'Entre {{ min }} et {{ max }} places.')]
+    #[Assert\Range(notInRangeMessage: 'Entre {{ min }} et {{ max }} places.', min: 1, max: 8)]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $seats = null;
 
@@ -40,7 +40,7 @@ class Booking
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $message = null;
 
-    #[ORM\Column(enumType: CancelledBy::class, nullable: true)]
+    #[ORM\Column(nullable: true, enumType: CancelledBy::class)]
     private ?CancelledBy $cancelledBy = null;
 
     #[ORM\Column(nullable: true)]

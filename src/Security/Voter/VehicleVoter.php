@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class VehicleVoter extends Voter
 {
-    public const MANAGE = 'VEHICLE_MANAGE';
+    public const string MANAGE = 'VEHICLE_MANAGE';
 
     protected function supports(string $attribute, mixed $subject): bool
     {

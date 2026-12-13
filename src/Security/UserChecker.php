@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Security;
 
 use App\Entity\User;
@@ -19,12 +21,12 @@ final class UserChecker implements UserCheckerInterface
             return;
         }
 
-        if ($user->getDeletedAt() !== null) {
+        if ($user->getDeletedAt() instanceof \DateTimeImmutable) {
             // Meme message qu'un mauvais mot de passe : on ne revele pas qu'un compte a existe
             throw new CustomUserMessageAccountStatusException('Identifiants invalides.');
         }
 
-        if ($user->getSuspendedAt() !== null) {
+        if ($user->getSuspendedAt() instanceof \DateTimeImmutable) {
             throw new CustomUserMessageAccountStatusException('Ce compte est suspendu. Contactez l\'equipe Covoite pour en savoir plus.');
         }
     }

@@ -34,7 +34,7 @@ class NotificationRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('n')
             ->where('n.user = :user')
             ->setParameter('user', $user)
-            ->orderBy('n.createdAt', 'DESC')
+            ->orderBy('n.createdAt', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

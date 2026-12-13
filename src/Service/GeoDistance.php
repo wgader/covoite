@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Service;
 
 /**
@@ -7,7 +9,7 @@ namespace App\Service;
  */
 final class GeoDistance
 {
-    private const EARTH_RADIUS_KM = 6371;
+    private const int EARTH_RADIUS_KM = 6371;
 
     public static function km(float $lat1, float $lng1, float $lat2, float $lng2): float
     {

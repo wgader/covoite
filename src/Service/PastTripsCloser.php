@@ -19,21 +19,21 @@ use Doctrine\ORM\EntityManagerInterface;
  *   - l'ecouteur CloseTripsOnTerminate, qui la lance tout seul toutes les 15 min
  *     apres une requete (pas besoin de tache cron sur le serveur)
  */
-final class PastTripsCloser
+final readonly class PastTripsCloser
 {
-    private const AFTER_HOURS = 6;
+    private const int AFTER_HOURS = 6;
 
     public function __construct(
-        private readonly TripRepository $trips,
-        private readonly EntityManagerInterface $em,
-        private readonly NotificationService $notifier,
+        private TripRepository $trips,
+        private EntityManagerInterface $em,
+        private NotificationService $notifier,
     ) {
     }
 
     /** @return int nombre de trajets termines */
     public function closeAll(): int
     {
-        $limit = (new \DateTimeImmutable())->modify('-' . self::AFTER_HOURS . ' hours');
+        $limit = new \DateTimeImmutable()->modify('-' . self::AFTER_HOURS . ' hours');
 
         $candidates = $this->trips->findOpenDepartedBefore($limit, 200);
 

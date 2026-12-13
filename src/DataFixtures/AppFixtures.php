@@ -31,7 +31,7 @@ class AppFixtures extends Fixture
     public const PASSWORD = 'Covoite2026!';
 
     // Points de rendez-vous : [ville, adresse, code postal, latitude, longitude]
-    private const PLACES = [
+    private const array PLACES = [
         'angouleme' => ['Angoulême', 'Gare d\'Angoulême, Place de la Gare', '16000', '45.6534000', '0.1650000'],
         'limoges'   => ['Limoges', 'Gare des Bénédictins, Place Maison-Dieu', '87000', '45.8366000', '1.2675000'],
         'bordeaux'  => ['Bordeaux', 'Gare Saint-Jean, Rue Charles Domercq', '33800', '44.8256000', '-0.5562000'],
@@ -91,7 +91,7 @@ class AppFixtures extends Fixture
 
     private function user(ObjectManager $manager, string $email, string $first, string $last, string $birth, array $roles = ['ROLE_USER'], ?string $bio = null, ?MusicGenre $music = null, ?string $phone = null, bool $pets = false): User
     {
-        $user = (new User())
+        $user = new User()
             ->setEmail($email)
             ->setFirstName($first)
             ->setLastName($last)
@@ -111,7 +111,7 @@ class AppFixtures extends Fixture
 
     private function vehicle(ObjectManager $manager, User $owner, string $brand, string $model, string $color, int $seats, LuggageSize $trunk, bool $ac = false, bool $usb = false, bool $electric = false): Vehicle
     {
-        $vehicle = (new Vehicle())
+        $vehicle = new Vehicle()
             ->setOwner($owner)
             ->setBrand($brand)
             ->setModel($model)
@@ -132,7 +132,7 @@ class AppFixtures extends Fixture
         [$fromCity, $fromAddress, $fromZip, $fromLat, $fromLng] = self::PLACES[$from];
         [$toCity, $toAddress, $toZip, $toLat, $toLng]           = self::PLACES[$to];
 
-        $trip = (new Trip())
+        $trip = new Trip()
             ->setDriver($driver)
             ->setVehicle($vehicle)
             ->setDepartureCity($fromCity)
@@ -162,7 +162,7 @@ class AppFixtures extends Fixture
         $amount = round((float) $trip->getPrice() * $seats, 2);
         $fee    = round($amount * 0.10, 2);
 
-        $booking = (new Booking())
+        $booking = new Booking()
             ->setTrip($trip)
             ->setPassenger($passenger)
             ->setSeats($seats)
@@ -184,7 +184,7 @@ class AppFixtures extends Fixture
 
     private function review(ObjectManager $manager, Booking $booking, User $author, User $target, ReviewType $type, int $rating, string $comment): void
     {
-        $review = (new Review())
+        $review = new Review()
             ->setBooking($booking)
             ->setAuthor($author)
             ->setTarget($target)

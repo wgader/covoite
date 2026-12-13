@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class TripVoter extends Voter
 {
-    public const MANAGE = 'TRIP_MANAGE';
+    public const string MANAGE = 'TRIP_MANAGE';
 
     protected function supports(string $attribute, mixed $subject): bool
     {

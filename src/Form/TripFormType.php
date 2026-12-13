@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\Trip;
@@ -73,7 +75,7 @@ class TripFormType extends AbstractType
                 'required'     => false,
                 'expanded'     => true,   // boutons "pastilles" au lieu d'une liste deroulante
                 'placeholder'  => false,
-                'choice_label' => fn (LuggageSize $s) => match ($s) {
+                'choice_label' => fn (LuggageSize $s): string => match ($s) {
                     LuggageSize::None   => 'Aucun',
                     LuggageSize::Small  => 'Petit sac',
                     LuggageSize::Medium => 'Valise cabine',
@@ -96,13 +98,13 @@ class TripFormType extends AbstractType
                 'placeholder'   => false,
                 // Seuls MES vehicules sont proposes (query_builder) : envoyer l'id du vehicule d'un autre = erreur
                 'invalid_message' => 'Ce vehicule n\'est pas a vous.',
-                'query_builder' => fn (EntityRepository $er) => $er->createQueryBuilder('v')
+                'query_builder' => fn (EntityRepository $er): \Doctrine\ORM\QueryBuilder => $er->createQueryBuilder('v')
                     ->where('v.owner = :driver')
                     ->setParameter('driver', $driver)
-                    ->orderBy('v.isDefault', 'DESC'),
-                'choice_label'  => fn (Vehicle $v) => $v->getBrand() . ' ' . $v->getModel(),
+                    ->orderBy('v.isDefault', \SortDirection::Descending),
+                'choice_label'  => fn (Vehicle $v): string => $v->getBrand() . ' ' . $v->getModel(),
                 // Infos lues par le JavaScript (places max, couleur affichee sur la carte)
-                'choice_attr'   => fn (Vehicle $v) => [
+                'choice_attr'   => fn (Vehicle $v): array => [
                     'data-seats' => $v->getSeats(),
                     'data-color' => $v->getColor(),
                 ],

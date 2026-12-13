@@ -84,6 +84,9 @@
         "phpstan": [
             "@php bin/console cache:warmup --env=dev",
             "@php vendor/bin/phpstan analyse --memory-limit=1G"
+        ],
+        "rector": [
+            "@php vendor/bin/rector --dry-run"
         ]
     },
     "conflict": {
@@ -101,6 +104,7 @@
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-symfony": "^2.0",
+        "rector/rector": "^2.9",
         "symfony/maker-bundle": "^1.68",
         "symfony/stopwatch": "8.1.*",
         "symfony/web-profiler-bundle": "8.1.*"

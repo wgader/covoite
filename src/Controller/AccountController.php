@@ -30,7 +30,7 @@ final class AccountController extends AbstractController
         #[Autowire(service: 'limiter.sensitive')]
         RateLimiterFactoryInterface $limiter,
         #[CurrentUser] User $user,
-    ): Response {
+    ): \Symfony\Component\HttpFoundation\RedirectResponse {
         $back = $this->redirectToRoute('app_profile_show', ['id' => $user->getId()]);
 
         // 5 essais par quart d'heure : empeche de deviner le mot de passe en boucle

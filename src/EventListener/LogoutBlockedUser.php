@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\EventListener;
 
 use App\Entity\User;
@@ -17,11 +19,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * par le pare-feu) et on le deconnecte s'il vient d'etre suspendu ou supprime.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)] // juste apres le pare-feu (priorite 8)
-final class LogoutBlockedUser
+final readonly class LogoutBlockedUser
 {
     public function __construct(
-        private readonly Security $security,
-        private readonly UrlGeneratorInterface $urls,
+        private Security $security,
+        private UrlGeneratorInterface $urls,
     ) {
     }
 
@@ -32,7 +34,7 @@ final class LogoutBlockedUser
         }
 
         $user = $this->security->getUser();
-        if (!$user instanceof User || ($user->getSuspendedAt() === null && $user->getDeletedAt() === null)) {
+        if (!$user instanceof User || (!$user->getSuspendedAt() instanceof \DateTimeImmutable && !$user->getDeletedAt() instanceof \DateTimeImmutable)) {
             return;
         }
 

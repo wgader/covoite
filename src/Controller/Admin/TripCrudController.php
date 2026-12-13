@@ -57,22 +57,22 @@ class TripCrudController extends AbstractAdminCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $visible = static fn (Trip $t): bool => $t->getDeletedAt() === null;
+        $visible = static fn (Trip $t): bool => !$t->getDeletedAt() instanceof \DateTimeImmutable;
 
         $suspend = $this->moderationAction('suspend', 'Suspendre', 'fa fa-eye-slash',
             'Le trajet disparait de la recherche et de sa page publique. C\'est reversible.',
-            static fn (Trip $t): bool => $visible($t) && $t->getSuspendedAt() === null)->asWarningAction();
+            static fn (Trip $t): bool => $visible($t) && !$t->getSuspendedAt() instanceof \DateTimeImmutable)->asWarningAction();
         $unsuspend = $this->moderationAction('unsuspend', 'Reactiver', 'fa fa-eye',
             'Le trajet est de nouveau visible.',
-            static fn (Trip $t): bool => $visible($t) && $t->getSuspendedAt() !== null)->asSuccessAction();
+            static fn (Trip $t): bool => $visible($t) && $t->getSuspendedAt() instanceof \DateTimeImmutable)->asSuccessAction();
 
         return $actions
             ->disable(Action::NEW, Action::EDIT, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $suspend)->add(Crud::PAGE_DETAIL, $suspend)
             ->add(Crud::PAGE_INDEX, $unsuspend)->add(Crud::PAGE_DETAIL, $unsuspend)
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a) => $a->displayIf($visible))
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a) => $a->displayIf($visible));
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($visible))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($visible));
     }
 
     public function configureFilters(Filters $filters): Filters

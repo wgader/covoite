@@ -16,12 +16,12 @@ use Doctrine\ORM\EntityManagerInterface;
  * Rien n'est efface de la base : on SUSPEND (masque, reversible) ou on SUPPRIME "en douceur"
  * (deletedAt). Chaque action est tracee dans le journal admin (AdminLog : qui, quoi, quand).
  */
-final class Moderation
+final readonly class Moderation
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly AccountDeleter $accounts,
-        private readonly TripManager $trips,
+        private EntityManagerInterface $em,
+        private AccountDeleter $accounts,
+        private TripManager $trips,
     ) {
     }
 
@@ -101,7 +101,7 @@ final class Moderation
 
     private function log(AdminActionType $action, User|Trip|Review|Message $target, User $admin, bool $flush = true): void
     {
-        $this->em->persist((new AdminLog())
+        $this->em->persist(new AdminLog()
             ->setAction($action)
             ->setTargetType(match (true) {
                 $target instanceof User   => 'Membre',

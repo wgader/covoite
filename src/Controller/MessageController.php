@@ -76,7 +76,7 @@ final class MessageController extends AbstractController
             }
 
             $conversation ??= $this->createConversation($em, $me, $partner);
-            if ($context !== null && $conversation->getTrip() === null) {
+            if ($context instanceof \App\Entity\Trip && !$conversation->getTrip() instanceof \App\Entity\Trip) {
                 $conversation->setTrip($context);
             }
 
@@ -98,8 +98,8 @@ final class MessageController extends AbstractController
 
         // ── Affichage (ou message refuse : on reaffiche avec l'erreur sous le champ) ──
         // J'ouvre la conversation = je l'ai lue
-        $myCp = $conversation !== null ? $this->participant($conversation, $me) : null;
-        if ($myCp !== null) {
+        $myCp = $conversation instanceof \App\Entity\Conversation ? $this->participant($conversation, $me) : null;
+        if ($myCp instanceof \App\Entity\ConversationParticipant) {
             $myCp->setLastReadAt(new \DateTimeImmutable());
             $em->flush();
         }
@@ -108,9 +108,9 @@ final class MessageController extends AbstractController
             'conversations'   => $repo->findConversationsFor($me),
             'activePartnerId' => $partner->getId(),
             'partner'         => $partner,
-            'thread'          => $conversation !== null ? $repo->findMessagesInConversation($conversation) : [],
+            'thread'          => $conversation instanceof \App\Entity\Conversation ? $repo->findMessagesInConversation($conversation) : [],
             'trip'            => $context,
-            'partnerLastRead' => $conversation !== null ? $this->participant($conversation, $partner)?->getLastReadAt() : null,
+            'partnerLastRead' => $conversation instanceof \App\Entity\Conversation ? $this->participant($conversation, $partner)?->getLastReadAt() : null,
             'messageForm'     => $form,
         ], new Response(null, $form->isSubmitted() ? 422 : 200));
     }
@@ -163,7 +163,7 @@ final class MessageController extends AbstractController
     // ── SUPPRIMER UN DE MES MESSAGES (suppression "douce") ─────────────────
     #[Route('/{id}/supprimer', name: 'app_message_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(MessageVoter::DELETE, subject: 'message')]
-    public function delete(Message $message, Request $request, EntityManagerInterface $em, #[CurrentUser] User $me): Response
+    public function delete(Message $message, Request $request, EntityManagerInterface $em, #[CurrentUser] User $me): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         // Revenir dans la meme discussion apres suppression
         $partnerId = null;

@@ -68,7 +68,7 @@ class ReviewRepository extends ServiceEntityRepository
             ->andWhere('r.deletedAt IS NULL')
             ->andWhere('r.suspendedAt IS NULL')
             ->setParameter('user', $user)
-            ->orderBy('r.createdAt', 'DESC')
+            ->orderBy('r.createdAt', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

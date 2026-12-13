@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\EventListener;
 
 use App\Service\PastTripsCloser;
@@ -16,12 +18,12 @@ use Symfony\Contracts\Cache\ItemInterface;
  * En production, on peut a la place lancer  bin/console app:close-past-trips  avec un vrai cron.
  */
 #[AsEventListener(event: KernelEvents::TERMINATE)]
-final class CloseTripsOnTerminate
+final readonly class CloseTripsOnTerminate
 {
     public function __construct(
-        private readonly PastTripsCloser $closer,
-        private readonly CacheInterface $cache,
-        private readonly LoggerInterface $logger,
+        private PastTripsCloser $closer,
+        private CacheInterface $cache,
+        private LoggerInterface $logger,
     ) {
     }
 

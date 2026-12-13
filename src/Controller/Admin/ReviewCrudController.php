@@ -52,22 +52,22 @@ class ReviewCrudController extends AbstractAdminCrudController
 
     public function configureActions(Actions $actions): Actions
     {
-        $visible = static fn (Review $r): bool => $r->getDeletedAt() === null;
+        $visible = static fn (Review $r): bool => !$r->getDeletedAt() instanceof \DateTimeImmutable;
 
         $suspend = $this->moderationAction('suspend', 'Suspendre', 'fa fa-eye-slash',
             'L\'avis est masque et ne compte plus dans la note du membre. C\'est reversible.',
-            static fn (Review $r): bool => $visible($r) && $r->getSuspendedAt() === null)->asWarningAction();
+            static fn (Review $r): bool => $visible($r) && !$r->getSuspendedAt() instanceof \DateTimeImmutable)->asWarningAction();
         $unsuspend = $this->moderationAction('unsuspend', 'Reactiver', 'fa fa-eye',
             'L\'avis est de nouveau affiche.',
-            static fn (Review $r): bool => $visible($r) && $r->getSuspendedAt() !== null)->asSuccessAction();
+            static fn (Review $r): bool => $visible($r) && $r->getSuspendedAt() instanceof \DateTimeImmutable)->asSuccessAction();
 
         return $actions
             ->disable(Action::NEW, Action::EDIT, Action::BATCH_DELETE)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
             ->add(Crud::PAGE_INDEX, $suspend)->add(Crud::PAGE_DETAIL, $suspend)
             ->add(Crud::PAGE_INDEX, $unsuspend)->add(Crud::PAGE_DETAIL, $unsuspend)
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a) => $a->displayIf($visible))
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a) => $a->displayIf($visible));
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($visible))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $a): \EasyCorp\Bundle\EasyAdminBundle\Config\Action => $a->displayIf($visible));
     }
 
     public function configureFilters(Filters $filters): Filters

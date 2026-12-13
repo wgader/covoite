@@ -79,9 +79,9 @@ class TripRepository extends ServiceEntityRepository
         }
 
         if ($sort === 'prix') {
-            $qb->orderBy('t.price', 'ASC')->addOrderBy('t.departureAt', 'ASC');
+            $qb->orderBy('t.price', \SortDirection::Ascending)->addOrderBy('t.departureAt', \SortDirection::Ascending);
         } else {
-            $qb->orderBy('t.departureAt', 'ASC');
+            $qb->orderBy('t.departureAt', \SortDirection::Ascending);
         }
 
         return $qb->getQuery()->getResult();
@@ -106,7 +106,7 @@ class TripRepository extends ServiceEntityRepository
     {
         return $this->publicTrips()
             ->andWhere('t.availableSeats > 0')
-            ->orderBy('t.departureAt', 'ASC')
+            ->orderBy('t.departureAt', \SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
@@ -123,7 +123,7 @@ class TripRepository extends ServiceEntityRepository
         return $this->publicTrips()
             ->andWhere('t.driver = :driver')
             ->setParameter('driver', $driver)
-            ->orderBy('t.departureAt', 'ASC')
+            ->orderBy('t.departureAt', \SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
@@ -177,7 +177,7 @@ class TripRepository extends ServiceEntityRepository
             ->setParameter('open', [TripStatus::Active->value, TripStatus::Full->value])
             ->setParameter('start', $departureAt->modify('-' . $hours . ' hours'))
             ->setParameter('end', $departureAt->modify('+' . $hours . ' hours'))
-            ->orderBy('t.departureAt', 'ASC');
+            ->orderBy('t.departureAt', \SortDirection::Ascending);
 
         if ($excludeId !== null) {
             $qb->andWhere('t.id != :id')->setParameter('id', $excludeId);

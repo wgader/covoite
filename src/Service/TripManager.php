@@ -15,19 +15,19 @@ use Doctrine\ORM\EntityManagerInterface;
  * Regles metier d'un trajet : publication, modification, annulation.
  * Les controleurs ne font que verifier les droits, lire le formulaire et afficher le resultat.
  */
-final class TripManager
+final readonly class TripManager
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly TripRepository $trips,
-        private readonly NotificationService $notifier,
+        private EntityManagerInterface $em,
+        private TripRepository $trips,
+        private NotificationService $notifier,
     ) {
     }
 
     /** Nouveau trajet pre-rempli pour l'assistant : vehicule par defaut + 3 places. */
     public function prepare(User $driver): Trip
     {
-        $trip = (new Trip())->setDriver($driver)->setAvailableSeats(3);
+        $trip = new Trip()->setDriver($driver)->setAvailableSeats(3);
 
         foreach ($driver->getVehicles() as $vehicle) {
             if ($vehicle->isDefault()) {
@@ -49,7 +49,7 @@ final class TripManager
         $now = new \DateTimeImmutable();
         $at  = $trip->getDepartureAt();
 
-        if ($at === null || $at <= $now->modify('+15 minutes')) {
+        if (!$at instanceof \DateTimeImmutable || $at <= $now->modify('+15 minutes')) {
             return 'Le depart doit etre au moins 15 minutes dans le futur.';
         }
         if ($at > $now->modify('+1 year')) {
@@ -69,7 +69,7 @@ final class TripManager
         }
 
         // Annonce en double ou trajets qui se chevauchent (meme conducteur, a moins de 2 h d'ecart)
-        $overlap = $trip->getDriver() !== null ? $this->trips->findOverlapping($trip->getDriver(), $at, $trip->getId()) : [];
+        $overlap = $trip->getDriver() instanceof \App\Entity\User ? $this->trips->findOverlapping($trip->getDriver(), $at, $trip->getId()) : [];
         if ($overlap !== []) {
             $other = $overlap[0];
             $isCopy = $same($other->getDepartureCity(), $trip->getDepartureCity()) && $same($other->getArrivalCity(), $trip->getArrivalCity());
@@ -132,7 +132,7 @@ final class TripManager
     private function capSeatsToVehicle(Trip $trip): void
     {
         $vehicle = $trip->getVehicle();
-        if ($vehicle === null) {
+        if (!$vehicle instanceof \App\Entity\Vehicle) {
             return;
         }
 

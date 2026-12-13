@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Service;
 
 use App\Entity\User;
@@ -19,11 +21,11 @@ use Symfony\Component\Mercure\Update;
  * Si le hub ne repond pas, on ignore l'erreur : le site marche quand meme
  * (la page se rafraichit alors toute seule de temps en temps).
  */
-final class LivePublisher
+final readonly class LivePublisher
 {
     public function __construct(
-        private readonly HubInterface $hub,
-        private readonly LoggerInterface $logger,
+        private HubInterface $hub,
+        private LoggerInterface $logger,
     ) {
     }
 

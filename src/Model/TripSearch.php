@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\InputBag;
 final class TripSearch
 {
     /** Rayons proposes sur la page de resultats (km) */
-    public const RADII = [5, 10, 20, 30, 50];
-    public const SORTS = ['depart', 'prix', 'proche'];
+    public const array RADII = [5, 10, 20, 30, 50];
+    public const array SORTS = ['depart', 'prix', 'proche'];
 
     public function __construct(
         public string $from = '',

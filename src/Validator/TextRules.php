@@ -24,18 +24,18 @@ final class TextRules
 {
     // Une seule ligne : lettres, chiffres, ponctuation et symboles courants, emojis... mais aucun
     // caractere de controle/invisible (\p{C}) ni chevrons < > (inutiles et souvent signe d'un test d'injection)
-    private const SINGLE_LINE = '/^[^\p{C}<>]*$/u';
+    private const string SINGLE_LINE = '/^[^\p{C}<>]*$/u';
 
     // Plusieurs lignes (messages, bio...) : retours a la ligne et tabulations autorises, et < > aussi
     // (on doit pouvoir ecrire "<3" ou "prix < 10 euros" : Twig les affichera comme du texte, jamais comme du HTML).
     // \x{200D} = "liaison" invisible utilisee par certains emojis (famille, drapeaux...)
-    private const MULTI_LINE = '/^(?:[^\p{C}]|[\r\n\t\x{200D}])*$/u';
+    private const string MULTI_LINE = '/^(?:[^\p{C}]|[\r\n\t\x{200D}])*$/u';
 
     // Prenom / nom : commence par une lettre, puis lettres, espaces, tirets, apostrophes, points
-    private const NAME = '/^\p{L}[\p{L}\p{M}\' ’\-.]*$/u';
+    private const string NAME = '/^\p{L}[\p{L}\p{M}\' ’\-.]*$/u';
 
     // Ville : lettres, chiffres (arrondissements), espaces, tirets, apostrophes, parentheses
-    private const CITY = '/^[\p{L}\p{N}][\p{L}\p{M}\p{N}\' ’\-().]*$/u';
+    private const string CITY = '/^[\p{L}\p{N}][\p{L}\p{M}\p{N}\' ’\-().]*$/u';
 
     /** @return Constraint[] Prenom, nom... */
     public static function name(string $what, bool $required = true, int $min = 2, int $max = 50): array
@@ -82,10 +82,10 @@ final class TextRules
     {
         return [
             new Range(
-                min: -$limit,
-                max: $limit,
                 notInRangeMessage: 'Position GPS invalide. Choisissez une adresse dans la liste.',
                 invalidMessage: 'Position GPS invalide. Choisissez une adresse dans la liste.',
+                min: -$limit,
+                max: $limit,
             ),
         ];
     }
@@ -119,9 +119,9 @@ final class TextRules
         $rules[] = new Length(
             min: $min > 0 ? $min : null,
             max: $max,
+            normalizer: 'trim',
             minMessage: ucfirst($what) . ' : {{ limit }} caracteres minimum.',
             maxMessage: ucfirst($what) . ' : {{ limit }} caracteres maximum.',
-            normalizer: 'trim',
         );
 
         return [...$rules, ...$extra];

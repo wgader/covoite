@@ -99,7 +99,7 @@ final class VehicleController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         TripRepository $tripRepo,
-    ): Response {
+    ): \Symfony\Component\HttpFoundation\RedirectResponse {
         if (!$this->isCsrfTokenValid('delete-vehicle-' . $vehicle->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'Token invalide.');
             return $this->redirectToRoute('app_vehicle_index');

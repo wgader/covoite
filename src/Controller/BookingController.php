@@ -40,7 +40,7 @@ final class BookingController extends AbstractController
 
         // Une seule reservation en cours par passager et par trajet
         $existing = $this->manager->bookingOf($trip, $user);
-        if ($existing !== null) {
+        if ($existing instanceof \App\Entity\Booking) {
             $this->addFlash('info', 'Vous avez deja une reservation sur ce trajet.');
 
             return $this->redirectToRoute('app_ride_passenger', ['id' => $existing->getId()]);
@@ -72,7 +72,7 @@ final class BookingController extends AbstractController
     // ── ANNULER MA RESERVATION (passager) ──────────────────────────────────
     #[Route('/reservations/{id}/annuler', name: 'app_booking_cancel', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::PASSENGER, subject: 'booking')]
-    public function cancel(Booking $booking, Request $request): Response
+    public function cancel(Booking $booking, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $reason = $this->submittedReason($request);
         if ($reason !== false && $this->done($this->manager->cancelByPassenger($booking, $reason), 'Votre reservation est annulee.')) {
@@ -85,7 +85,7 @@ final class BookingController extends AbstractController
     // ── ACCEPTER UNE DEMANDE (conducteur) ──────────────────────────────────
     #[Route('/reservations/{id}/confirmer', name: 'app_booking_confirm', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
-    public function confirm(Booking $booking, Request $request): Response
+    public function confirm(Booking $booking, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         if ($this->validToken('confirm-booking-', $booking, $request)) {
             $this->done($this->manager->confirm($booking), $booking->getPassenger()->getFirstName() . ' fait maintenant partie du trajet.');
@@ -97,7 +97,7 @@ final class BookingController extends AbstractController
     // ── REFUSER UNE DEMANDE (conducteur) ───────────────────────────────────
     #[Route('/reservations/{id}/refuser', name: 'app_booking_refuse', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
-    public function refuse(Booking $booking, Request $request): Response
+    public function refuse(Booking $booking, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         if ($this->validToken('refuse-booking-', $booking, $request)) {
             $this->done($this->manager->refuse($booking), 'Demande refusee.');
@@ -109,7 +109,7 @@ final class BookingController extends AbstractController
     // ── RETIRER UN PASSAGER (conducteur, avant le depart) ──────────────────
     #[Route('/reservations/{id}/retirer-passager', name: 'app_booking_cancel_driver', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(BookingVoter::DRIVER, subject: 'booking')]
-    public function cancelByDriver(Booking $booking, Request $request): Response
+    public function cancelByDriver(Booking $booking, Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $reason = $this->submittedReason($request);
         if ($reason !== false) {

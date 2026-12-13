@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Validator\FreeText;
 
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
-class Message
+class Message implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

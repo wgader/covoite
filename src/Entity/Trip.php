@@ -18,7 +18,7 @@ use App\Enum\TripStatus;
 use App\Enum\LuggageSize;
 
 #[ORM\Entity(repositoryClass: TripRepository::class)]
-class Trip
+class Trip implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -70,19 +70,19 @@ class Trip
     private ?\DateTimeImmutable $departureAt = null;
 
     #[Assert\NotBlank(message: 'Indiquez un prix.')]
-    #[Assert\Range(min: 0, max: 500, notInRangeMessage: 'Le prix doit etre entre {{ min }} et {{ max }} euros par place.')]
+    #[Assert\Range(notInRangeMessage: 'Le prix doit etre entre {{ min }} et {{ max }} euros par place.', min: 0, max: 500)]
     #[ORM\Column(type: Types::DECIMAL, precision: 6, scale: 2)]
     private ?string $price = null;
 
     #[Assert\NotBlank(message: 'Indiquez le nombre de places.')]
-    #[Assert\Range(min: 0, max: 8, notInRangeMessage: 'Entre {{ min }} et {{ max }} places.')]
+    #[Assert\Range(notInRangeMessage: 'Entre {{ min }} et {{ max }} places.', min: 0, max: 8)]
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $availableSeats = null;
 
     #[ORM\Column(enumType: TripStatus::class)]
     private TripStatus $status = TripStatus::Active;
 
-    #[ORM\Column(enumType: LuggageSize::class, nullable: true)]
+    #[ORM\Column(nullable: true, enumType: LuggageSize::class)]
     private ?LuggageSize $luggageAllowed = null;
 
     #[ORM\Column]

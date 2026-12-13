@@ -6,7 +6,7 @@ use App\Repository\ConversationParticipantRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ConversationParticipantRepository::class)]
-class ConversationParticipant
+class ConversationParticipant implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Enum\ConversationType;
 
 #[ORM\Entity(repositoryClass: ConversationRepository::class)]
-class Conversation
+class Conversation implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

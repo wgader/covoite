@@ -21,8 +21,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class UserVoter extends Voter
 {
-    public const EDIT    = 'USER_EDIT';
-    public const CONTACT = 'USER_CONTACT';
+    public const string EDIT    = 'USER_EDIT';
+    public const string CONTACT = 'USER_CONTACT';
 
     public function __construct(
         private readonly MessageRepository $messages,
@@ -53,7 +53,7 @@ final class UserVoter extends Voter
             return false;
         }
 
-        return $this->messages->findConversationBetween($me, $subject) !== null
+        return $this->messages->findConversationBetween($me, $subject) instanceof \App\Entity\Conversation
             || $this->bookings->existsBetween($me, $subject)
             || $this->trips->hasUpcomingTripsBy($subject);
     }

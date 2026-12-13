@@ -17,10 +17,10 @@ use Twig\TwigFunction;
 
 final class AppExtension extends AbstractExtension
 {
-    private const DAYS_SHORT   = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-    private const DAYS_LONG    = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    private const MONTHS_SHORT = ['janv.', 'fevr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aout', 'sept.', 'oct.', 'nov.', 'dec.'];
-    private const MONTHS_LONG  = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+    private const array DAYS_SHORT   = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+    private const array DAYS_LONG    = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    private const array MONTHS_SHORT = ['janv.', 'fevr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aout', 'sept.', 'oct.', 'nov.', 'dec.'];
+    private const array MONTHS_LONG  = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
 
     public function __construct(
         private readonly MessageRepository $messageRepo,
@@ -32,11 +32,11 @@ final class AppExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('unread_messages_count', [$this, 'getUnreadCount']),
-            new TwigFunction('unread_notifications_count', [$this, 'getUnreadNotificationsCount']),
+            new TwigFunction('unread_messages_count', $this->getUnreadCount(...)),
+            new TwigFunction('unread_notifications_count', $this->getUnreadNotificationsCount(...)),
             // Sujet Mercure prive de l'utilisateur connecte (evenements en direct)
-            new TwigFunction('live_topic', fn (User $user) => LivePublisher::topicFor($user)),
-            new TwigFunction('avatar_url', [$this, 'avatarUrl']),
+            new TwigFunction('live_topic', fn (User $user): string => LivePublisher::topicFor($user)),
+            new TwigFunction('avatar_url', $this->avatarUrl(...)),
         ];
     }
 
@@ -45,11 +45,11 @@ final class AppExtension extends AbstractExtension
         return [
             // {{ trip.departureAt|date_fr }}          -> "lun. 19 oct."
             // {{ trip.departureAt|date_fr('long') }}  -> "lundi 19 octobre"
-            new TwigFilter('date_fr', [$this, 'formatDateFr']),
+            new TwigFilter('date_fr', $this->formatDateFr(...)),
             // {{ trip.luggageAllowed|luggage_label }} -> "Bagage moyen"
-            new TwigFilter('luggage_label', [$this, 'luggageLabel']),
+            new TwigFilter('luggage_label', $this->luggageLabel(...)),
             // {{ user.musicGenre|music_label }}       -> "Rap"
-            new TwigFilter('music_label', [$this, 'musicLabel']),
+            new TwigFilter('music_label', $this->musicLabel(...)),
         ];
     }
 
@@ -77,7 +77,7 @@ final class AppExtension extends AbstractExtension
 
     public function formatDateFr(?\DateTimeInterface $date, string $format = 'short'): string
     {
-        if ($date === null) {
+        if (!$date instanceof \DateTimeInterface) {
             return '';
         }
 
