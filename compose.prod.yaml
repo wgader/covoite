@@ -6,7 +6,10 @@ services:
     build:
       context: .
       target: frankenphp_prod
+    # Secrets de production : a definir dans l'environnement du serveur (jamais dans Git), ex :
+    #   APP_SECRET=$(openssl rand -hex 16) CADDY_MERCURE_JWT_SECRET=$(openssl rand -hex 32) docker compose -f compose.yaml -f compose.prod.yaml up -d
     environment:
-      APP_SECRET: ${APP_SECRET}
-      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
-      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
+      APP_SECRET: ${APP_SECRET:?APP_SECRET manquant}
+      MERCURE_JWT_SECRET: ${CADDY_MERCURE_JWT_SECRET:?CADDY_MERCURE_JWT_SECRET manquant}
+      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:?CADDY_MERCURE_JWT_SECRET manquant}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:?CADDY_MERCURE_JWT_SECRET manquant}

@@ -3,6 +3,31 @@ set -e
 
 if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 
+	# Secrets de developpement : generes au hasard UNE seule fois dans .env.local (ignore par Git),
+	# pour qu'aucun secret ne soit ecrit dans le depot. En production, ils viennent de l'environnement.
+	if [ "$APP_ENV" != 'prod' ]; then
+		touch .env.local
+		# Si le fichier ne finit pas par un retour a la ligne, on en ajoute un avant d'ecrire
+		if [ -s .env.local ] && [ -n "$(tail -c 1 .env.local)" ]; then
+			echo >> .env.local
+		fi
+		if ! grep -q '^APP_SECRET=.' .env.local; then
+			echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.local
+			echo 'APP_SECRET genere dans .env.local'
+		fi
+		if ! grep -q '^MERCURE_JWT_SECRET=.' .env.local; then
+			echo "MERCURE_JWT_SECRET=$(php -r 'echo bin2hex(random_bytes(32));')" >> .env.local
+			echo 'MERCURE_JWT_SECRET genere dans .env.local'
+		fi
+		if [ -z "$MERCURE_JWT_SECRET" ]; then
+			MERCURE_JWT_SECRET=$(grep '^MERCURE_JWT_SECRET=' .env.local | tail -n 1 | cut -d '=' -f 2- | tr -d '"')
+		fi
+	fi
+
+	# Le hub Mercure (Caddy) et Symfony signent / verifient les jetons avec le meme secret
+	export MERCURE_PUBLISHER_JWT_KEY="${MERCURE_PUBLISHER_JWT_KEY:-$MERCURE_JWT_SECRET}"
+	export MERCURE_SUBSCRIBER_JWT_KEY="${MERCURE_SUBSCRIBER_JWT_KEY:-$MERCURE_JWT_SECRET}"
+
 	if [ -z "$(ls -A 'vendor/' 2>/dev/null)" ]; then
 		composer install --prefer-dist --no-progress --no-interaction
 	fi
