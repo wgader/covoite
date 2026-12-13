@@ -11,6 +11,21 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		if [ -s .env.local ] && [ -n "$(tail -c 1 .env.local)" ]; then
 			echo >> .env.local
 		fi
+		# Les anciennes valeurs de developpement ont ete publiees dans d'anciens commits : elles sont
+		# REVOQUEES. Si .env.local en utilise encore une, on la supprime pour en regenerer une neuve.
+		# (On ne garde ici que leurs empreintes SHA-256, jamais les valeurs elles-memes.)
+		REVOKED='aa24f7aa56cbd40d2007db0cee3e911ffe3f48dfb25295f0f39eddf037d55858 3f2092ccc1f545ddd04eb594ae380085fb4dc4015710972f890014cfce10029b'
+		for var in APP_SECRET MERCURE_JWT_SECRET CADDY_MERCURE_JWT_SECRET; do
+			val=$(grep "^$var=" .env.local | tail -n 1 | cut -d '=' -f 2- | tr -d '"')
+			[ -n "$val" ] || continue
+			hash=$(printf '%s' "$val" | sha256sum | cut -d ' ' -f 1)
+			case " $REVOKED " in
+				*" $hash "*)
+					sed -i "/^$var=/d" .env.local
+					echo "$var : ancienne valeur revoquee, une nouvelle va etre generee"
+					;;
+			esac
+		done
 		if ! grep -q '^APP_SECRET=.' .env.local; then
 			echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.local
 			echo 'APP_SECRET genere dans .env.local'

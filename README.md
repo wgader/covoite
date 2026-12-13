@@ -76,6 +76,8 @@ GEOAPIFY_KEY=
 
 Aucun secret n'est versionné : `APP_SECRET` et `MERCURE_JWT_SECRET` sont générés au hasard dans `.env.local` au premier démarrage du conteneur (`frankenphp/docker-entrypoint.sh`). Le mot de passe MySQL du fichier `.env` ne sert qu'à la base locale de développement. En production, `APP_SECRET` et `CADDY_MERCURE_JWT_SECRET` doivent être fournis par l'environnement du serveur (voir `compose.prod.yaml`).
 
+Les valeurs de développement qui figuraient dans d'anciens commits du fichier `.env` sont **révoquées** : elles ne sont plus utilisées nulle part, et si un `.env.local` en contient encore une, le conteneur la remplace automatiquement au démarrage par une nouvelle valeur aléatoire (seules leurs empreintes SHA-256 sont gardées pour les reconnaître). Un secret publié se traite en le changeant : réécrire l'historique ne suffirait pas, car les copies déjà clonées le gardent.
+
 ## Organisation du code
 
 ```
