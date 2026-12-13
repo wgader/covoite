@@ -21,6 +21,8 @@ use Symfony\Component\Validator\Constraints\Image;
 /**
  * Les regles de validation des champs sont sur l'entite User (#[Assert\...], #[PersonName]...) :
  * elles s'appliquent aussi a l'administration.
+ *
+ * @extends AbstractType<User>
  */
 class ProfileFormType extends AbstractType
 {

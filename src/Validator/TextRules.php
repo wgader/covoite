@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Validator;
 
 use Symfony\Component\Validator\Constraint;
@@ -109,7 +111,11 @@ final class TextRules
         ];
     }
 
-    /** @return Constraint[] */
+    /**
+     * @return Constraint[]
+     *
+     * @param Constraint[] $extra
+     */
     private static function base(string $what, bool $required, int $min, int $max, array $extra): array
     {
         $rules = [];
@@ -118,7 +124,7 @@ final class TextRules
         }
         $rules[] = new Length(
             min: $min > 0 ? $min : null,
-            max: $max,
+            max: max(1, $max),
             normalizer: 'trim',
             minMessage: ucfirst($what) . ' : {{ limit }} caracteres minimum.',
             maxMessage: ucfirst($what) . ' : {{ limit }} caracteres maximum.',

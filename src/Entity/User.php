@@ -217,7 +217,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
      */
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        // Jamais vide pour un compte enregistre (e-mail obligatoire) ; "?" ne correspond a aucun compte
+        return $this->email !== null && $this->email !== '' ? $this->email : '?';
     }
 
     /**

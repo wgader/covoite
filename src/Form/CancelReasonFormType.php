@@ -15,6 +15,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  *
  * Le champ est cache : le texte est saisi dans la fenetre de confirmation (base.html.twig,
  * data-confirm-reason) puis recopie dans ce champ juste avant l'envoi du formulaire.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 class CancelReasonFormType extends AbstractType
 {

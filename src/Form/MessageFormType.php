@@ -14,6 +14,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Ecrire un message dans une discussion.
  * Seul le texte vient du formulaire : l'expediteur, la conversation et la date sont fixes par le controleur.
  * Les regles (obligatoire, 2000 caracteres max...) sont sur l'entite Message.
+ *
+ * @extends AbstractType<Message>
  */
 class MessageFormType extends AbstractType
 {

@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 /**
  * Supprimer SON compte : il faut retaper son mot de passe (un onglet laisse ouvert ne suffit pas).
  * UserPassword compare la saisie au mot de passe de l'utilisateur connecte.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 class DeleteAccountFormType extends AbstractType
 {

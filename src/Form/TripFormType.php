@@ -30,6 +30,8 @@ use Symfony\Component\Validator\Constraints\Positive;
  *
  * Les regles de validation des champs sont sur l'entite Trip (#[Assert\...], #[City]...) :
  * elles s'appliquent aussi a l'administration.
+ *
+ * @extends AbstractType<Trip>
  */
 class TripFormType extends AbstractType
 {

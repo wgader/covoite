@@ -48,6 +48,8 @@ class MessageRepository extends ServiceEntityRepository
      * Retourne la liste des conversations de l'utilisateur pour l'inbox.
      * Chaque entrée : ['conversation', 'partner', 'lastMessage', 'unreadCount', 'trip']
      * Triées par date du dernier message DESC.
+     *
+     * @return list<array<string, mixed>>
      */
     public function findConversationsFor(User $user): array
     {

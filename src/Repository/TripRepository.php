@@ -26,8 +26,8 @@ class TripRepository extends ServiceEntityRepository
      * trajets qui partent DANS UN RAYON autour de ce point (comme BlaBlaCar). Sinon on compare le nom de ville.
      *
      * @param string     $sort      'depart' (le plus tot d'abord) ou 'prix' (le moins cher d'abord)
-     * @param float[]|null $fromPoint [latitude, longitude] du depart choisi, ou null
-     * @param float[]|null $toPoint   [latitude, longitude] de l'arrivee choisie, ou null
+     * @param array{0: float, 1: float}|null $fromPoint [latitude, longitude] du depart choisi, ou null
+     * @param array{0: float, 1: float}|null $toPoint   [latitude, longitude] de l'arrivee choisie, ou null
      *
      * @return Trip[]
      */
@@ -190,9 +190,11 @@ class TripRepository extends ServiceEntityRepository
      * Garde les trajets dont le point ($side = 'departure' ou 'arrival') est dans un CARRE de
      * $km autour de $point. C'est un pre-filtre rapide en SQL (pas de trigonometrie en DQL) :
      * la vraie distance (cercle) est ensuite calculee en PHP par le controleur.
-     *   1 degre de latitude  = 111 km partout
-     *   1 degre de longitude = 111 km x cos(latitude) (les meridiens se rapprochent vers les poles)
+     * 1 degre de latitude  = 111 km partout
+     * 1 degre de longitude = 111 km x cos(latitude) (les meridiens se rapprochent vers les poles)
      * Les vieux trajets sans coordonnees GPS sont gardes si le nom de ville correspond.
+     *
+     * @param array{0: float, 1: float} $point [latitude, longitude]
      */
     private function nearPoint(QueryBuilder $qb, string $side, array $point, float $km, string $city): void
     {

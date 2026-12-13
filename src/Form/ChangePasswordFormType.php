@@ -17,6 +17,8 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  * Changer SON mot de passe.
  * Pas d'id d'utilisateur dans ce formulaire : le controleur travaille toujours sur l'utilisateur
  * connecte, et l'ancien mot de passe est obligatoire (UserPassword le compare au hash en base).
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 class ChangePasswordFormType extends AbstractType
 {

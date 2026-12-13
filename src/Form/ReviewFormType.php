@@ -14,6 +14,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Laisser un avis : note (etoiles) et commentaire. Les regles de validation sont sur l'entite Review.
  * L'auteur, la cible et le type sont fixes par le controleur, jamais par le formulaire.
+ *
+ * @extends AbstractType<Review>
  */
 class ReviewFormType extends AbstractType
 {

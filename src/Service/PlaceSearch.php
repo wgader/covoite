@@ -22,6 +22,8 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  * Les resultats sont fusionnes, dedoublonnes puis tries (voir rank()) et renvoyes au meme format :
  *   ['id', 'kind', 'label', 'detail', 'city', 'postcode', 'lat', 'lng', 'distance']
  * Ils sont gardes en cache 1 jour : retaper "Limo" ne refait aucune requete.
+ *
+ * @phpstan-type Place array{id: string, kind: string, label: string, detail: string, city: string, postcode: string, lat: float, lng: float, distance: ?int}
  */
 final readonly class PlaceSearch
 {
@@ -124,7 +126,11 @@ final readonly class PlaceSearch
         return $found;
     }
 
-    /** Adresse la plus proche d'un point GPS (bouton "Utiliser ma position"). */
+    /**
+     * Adresse la plus proche d'un point GPS (bouton "Utiliser ma position").
+     *
+     * @return Place|null
+     */
     public function reverse(float $lat, float $lng): ?array
     {
         $key = 'places_rev2_' . md5(round($lat, 4) . '|' . round($lng, 4));
@@ -181,6 +187,9 @@ final readonly class PlaceSearch
 
     // ═══════════════════════════════ IGN ═══════════════════════════════
 
+    /**
+     * @return array<string, string|int|float>
+     */
     private function ignParams(string $query, string $mode, ?float $lat, ?float $lng): array
     {
         $params = ['q' => $query, 'autocomplete' => 1, 'limit' => 8];
@@ -195,6 +204,10 @@ final readonly class PlaceSearch
         return $params;
     }
 
+    /**
+     * @param array<string, mixed> $f objet "feature" renvoye par l'IGN
+     * @return Place|null
+     */
     private function fromIgn(array $f): ?array
     {
         $p = $f['properties'] ?? [];
@@ -210,7 +223,7 @@ final readonly class PlaceSearch
         $department = trim(explode(',', (string) ($p['context'] ?? ''))[1] ?? '');
 
         return $this->place(
-            id: 'ign-' . ($p['id'] ?? md5(json_encode($c))),
+            id: 'ign-' . ($p['id'] ?? md5((string) json_encode($c))),
             kind: $isCity ? 'city' : 'address',
             label: $isCity ? $city : (string) ($p['name'] ?? ''),
             detail: $isCity ? $this->join([$postcode, $department]) : trim($postcode . ' ' . $city),
@@ -223,6 +236,9 @@ final readonly class PlaceSearch
 
     // ═══════════════════════════════ PHOTON (lieux connus, sans cle) ═══════════════════════════════
 
+    /**
+     * @return array<string, mixed>
+     */
     private function photonParams(string $query, ?float $lat, ?float $lng): array
     {
         $params = ['q' => $query, 'lang' => 'fr', 'limit' => 15, 'bbox' => self::BBOX, 'osm_tag' => self::PHOTON_TAGS];
@@ -233,6 +249,10 @@ final readonly class PlaceSearch
         return $params;
     }
 
+    /**
+     * @param array<string, mixed> $f objet "feature" renvoye par Photon
+     * @return Place|null
+     */
     private function fromPhoton(array $f): ?array
     {
         $p = $f['properties'] ?? [];
@@ -263,7 +283,7 @@ final readonly class PlaceSearch
         $country  = ($p['countrycode'] ?? 'FR') !== 'FR' ? ($p['country'] ?? null) : null;
 
         return $this->place(
-            id: 'osm-' . ($p['osm_type'] ?? '') . ($p['osm_id'] ?? md5(json_encode($c))),
+            id: 'osm-' . ($p['osm_type'] ?? '') . ($p['osm_id'] ?? md5((string) json_encode($c))),
             kind: $kind,
             label: $name,
             detail: $this->join([$street, trim($postcode . ' ' . $city), $country], ', '),
@@ -276,6 +296,9 @@ final readonly class PlaceSearch
 
     // ═══════════════════════════════ GEOAPIFY (si cle) ═══════════════════════════════
 
+    /**
+     * @return array<string, string|int|float>
+     */
     private function geoapifyParams(string $query, ?float $lat, ?float $lng): array
     {
         $params = [
@@ -289,6 +312,10 @@ final readonly class PlaceSearch
         return $params;
     }
 
+    /**
+     * @param array<string, mixed> $r resultat renvoye par Geoapify
+     * @return Place|null
+     */
     private function fromGeoapify(array $r): ?array
     {
         if (!isset($r['lat'], $r['lon'])) {
@@ -319,10 +346,13 @@ final readonly class PlaceSearch
 
     /**
      * Ordre final des suggestions :
-     *   1. ceux qui contiennent TOUS les mots tapes ("gare d'an" -> "Gare d'Angouleme")
-     *   2. ceux dont le nom commence par le texte tape
-     *   3. les villes, puis les gares / aeroports (ce qu'on cherche le plus en covoiturage)
-     *   4. du plus proche au plus loin de l'utilisateur
+     * 1. ceux qui contiennent TOUS les mots tapes ("gare d'an" -> "Gare d'Angouleme")
+     * 2. ceux dont le nom commence par le texte tape
+     * 3. les villes, puis les gares / aeroports (ce qu'on cherche le plus en covoiturage)
+     * 4. du plus proche au plus loin de l'utilisateur
+     *
+     * @param list<Place> $places
+     * @return list<Place>
      */
     private function rank(array $places, string $query, ?float $lat, ?float $lng): array
     {
@@ -378,6 +408,9 @@ final readonly class PlaceSearch
 
     // ═══════════════════════════════ OUTILS ═══════════════════════════════
 
+    /**
+     * @return Place
+     */
     private function place(string $id, string $kind, string $label, string $detail, string $city, string $postcode, float $lat, float $lng): array
     {
         return ['id' => $id, 'kind' => $kind, 'label' => $label, 'detail' => $detail, 'city' => $city, 'postcode' => $postcode, 'lat' => $lat, 'lng' => $lng] + ['distance' => null];
@@ -401,12 +434,19 @@ final readonly class PlaceSearch
         return mb_strtolower((string) preg_replace('/\p{Mn}/u', '', $s));
     }
 
+    /**
+     * @param array<mixed> $parts
+     */
     private function join(array $parts, string $glue = ' · '): string
     {
         return implode($glue, array_filter(array_map(fn ($p): string => trim((string) $p), $parts)));
     }
 
-    /** Prepare la requete HTTP (elle part en arriere-plan, sans attendre). */
+    /**
+     * Prepare la requete HTTP (elle part en arriere-plan, sans attendre).
+     *
+     * @param array<string, mixed> $query
+     */
     private function request(string $url, array $query): ?ResponseInterface
     {
         try {
@@ -424,7 +464,11 @@ final readonly class PlaceSearch
         }
     }
 
-    /** Lit la reponse JSON. null = l'API n'a pas repondu correctement (timeout, quota, erreur...). */
+    /**
+     * Lit la reponse JSON. null = l'API n'a pas repondu correctement (timeout, quota, erreur...).
+     *
+     * @return array<string, mixed>|null
+     */
     private function read(?ResponseInterface $response): ?array
     {
         if (!$response instanceof \Symfony\Contracts\HttpClient\ResponseInterface) {

@@ -61,7 +61,11 @@ final readonly class TripFinder
         return ['trips' => $trips, 'distances' => $distances];
     }
 
-    /** Distance (km) entre le point cherche et un point du trajet, ou null si l'un des deux est inconnu. */
+    /**
+     * Distance (km) entre le point cherche et un point du trajet, ou null si l'un des deux est inconnu.
+     *
+     * @param array{0: float, 1: float}|null $point
+     */
     private function kmFrom(?array $point, ?string $lat, ?string $lng): ?float
     {
         if ($point === null || $lat === null || $lng === null) {

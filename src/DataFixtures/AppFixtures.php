@@ -89,6 +89,9 @@ class AppFixtures extends Fixture
         $manager->flush();
     }
 
+    /**
+     * @param list<string> $roles
+     */
     private function user(ObjectManager $manager, string $email, string $first, string $last, string $birth, array $roles = ['ROLE_USER'], ?string $bio = null, ?MusicGenre $music = null, ?string $phone = null, bool $pets = false): User
     {
         $user = new User()

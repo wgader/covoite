@@ -12,7 +12,11 @@ use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
-/** "Mot de passe oublie" : on demande juste l'adresse e-mail. */
+/**
+ * "Mot de passe oublie" : on demande juste l'adresse e-mail.
+ *
+ * @extends AbstractType<array<string, mixed>>
+ */
 class ForgotPasswordFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

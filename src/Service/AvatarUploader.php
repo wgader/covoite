@@ -48,7 +48,7 @@ final readonly class AvatarUploader
             $h = imagesy($source);
             $side = min($w, $h);
             $out = imagecreatetruecolor(self::SIZE, self::SIZE);
-            imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255)); // fond blanc pour les PNG transparents
+            imagefill($out, 0, 0, (int) imagecolorallocate($out, 255, 255, 255)); // fond blanc pour les PNG transparents
             imagecopyresampled($out, $source, 0, 0, intdiv($w - $side, 2), intdiv($h - $side, 2), self::SIZE, self::SIZE, $side, $side);
             imagejpeg($out, $this->directory . '/' . $name . '.jpg', 85);
 

@@ -18,6 +18,8 @@ use Symfony\Component\Validator\Constraints\Length;
 /**
  * Les regles de validation des champs sont sur l'entite Vehicle (#[Assert\...], #[PersonName]...) :
  * elles s'appliquent aussi a l'administration.
+ *
+ * @extends AbstractType<Vehicle>
  */
 class VehicleFormType extends AbstractType
 {

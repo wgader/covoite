@@ -11,7 +11,11 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/** Choisir un nouveau mot de passe apres avoir clique sur le lien recu par e-mail. */
+/**
+ * Choisir un nouveau mot de passe apres avoir clique sur le lien recu par e-mail.
+ *
+ * @extends AbstractType<array<string, mixed>>
+ */
 class ResetPasswordFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

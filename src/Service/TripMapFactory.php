@@ -118,6 +118,8 @@ final readonly class TripMapFactory
      * Repere rond aux couleurs de Covoite (24 x 24 px).
      * UX Map centre les icones SVG sur le point GPS : un rond tombe donc pile au bon endroit.
      * Depart = rond blanc cercle de vert fonce, arrivee = rond vert fonce avec coeur vert lime.
+     *
+     * @return non-empty-string
      */
     private function pin(bool $filled): string
     {

@@ -71,7 +71,11 @@ final class PlaceController extends AbstractController
         return $this->cached(new JsonResponse($places->locateIp($request->getClientIp()) ?? new \stdClass()), 3600);
     }
 
-    /** "45.83" + "1.26" -> [45.83, 1.26], ou [null, null] si absent / hors limites. */
+    /**
+     * "45.83" + "1.26" -> [45.83, 1.26], ou [null, null] si absent / hors limites.
+     *
+     * @return array{0: ?float, 1: ?float}
+     */
     private function coordinates(string $lat, string $lng): array
     {
         if (!is_numeric($lat) || !is_numeric($lng)) {

@@ -100,7 +100,11 @@ final class TripSearch
         return $sort === 'proche' && !$this->hasPoint() ? 'depart' : $sort;
     }
 
-    /** Le lieu choisi, garde pour les liens de tri et la barre de recherche (sans les valeurs vides). @return array<string, string> */
+    /**
+     * Le lieu choisi, garde pour les liens de tri et la barre de recherche (sans les valeurs vides). @return array<string, string>
+     *
+     * @return array<string, string>
+     */
     public function place(): array
     {
         return array_filter([
